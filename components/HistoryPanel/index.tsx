@@ -244,7 +244,7 @@ function HistoryContents({
                     </GlassButton>
                   </div>
                   {item.status === "unpublished" && (
-                    <sub className="historyPanel-muted">{t("unpublished")}</sub>
+                    <sub className="historyPanel-muted mb-2 mt-4">{t("unpublished")}</sub>
                   )}
                 </li>
               );
