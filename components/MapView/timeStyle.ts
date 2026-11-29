@@ -2,48 +2,32 @@ import mapStyle from "@/styles/map-style.json";
 import type { StyleSpecification } from "maplibre-gl";
 import { withSpaceStyle } from "./spaceStyle";
 
-export type MapTimeStage = "daytime" | "evening" | "nighttime";
+export type MapTimeStage = "daytime" | "nighttime";
 export type MapTimeMode = "auto" | MapTimeStage;
 
 const BASE_STYLE = mapStyle as StyleSpecification;
+const DAY_START_HOUR = 6;
+const NIGHT_START_HOUR = 18;
 
-const PALETTES = {
-  evening: {
-    land: "#d7c7a6",
-    residential: "#6b5b64",
-    greenery: "#6b5b64",
-    water: "#c2a69d",
-    shoreline: "#ccad57",
-    road: "#ccad57",
-    casing: "#833317",
-    rail: "#c1611c",
-    building: "#6b5b64",
-    buildingTop: "#b69f99",
-    boundary: "#c1611c",
-    label: "#434152",
-    waterLabel: "#8e3719",
-  },
-  nighttime: {
-    land: "#3b4963",
-    residential: "#44536d",
-    greenery: "#3a5351",
-    water: "#141b2c",
-    shoreline: "#62728f",
-    road: "#697b98",
-    casing: "#2d394f",
-    rail: "#7c8aa3",
-    building: "#465570",
-    buildingTop: "#52627e",
-    boundary: "#9686a4",
-    label: "#d4cee8",
-    waterLabel: "#babbd9",
-  },
+const NIGHT_PALETTE = {
+  land: "#3b4963",
+  residential: "#44536d",
+  greenery: "#3a5351",
+  water: "#141b2c",
+  shoreline: "#62728f",
+  road: "#697b98",
+  casing: "#2d394f",
+  rail: "#7c8aa3",
+  building: "#465570",
+  buildingTop: "#52627e",
+  boundary: "#9686a4",
+  label: "#d4cee8",
+  waterLabel: "#babbd9",
 };
 
 export function getMapTimeStage(date: Date): MapTimeStage {
   const hour = date.getHours();
-  if (hour >= 6 && hour < 15) return "daytime";
-  if (hour >= 15 && hour < 18) return "evening";
+  if (hour >= DAY_START_HOUR && hour < NIGHT_START_HOUR) return "daytime";
   return "nighttime";
 }
 
@@ -54,14 +38,15 @@ export function resolveMapTimeStage(mode: MapTimeMode, date: Date): MapTimeStage
 export function getMapSunPosition(mode: MapTimeMode, date: Date): number | null {
   if (resolveMapTimeStage(mode, date) === "nighttime") return null;
   if (mode === "daytime") return 100;
-  if (mode === "evening") return 0;
 
   // Dùng cùng giờ địa phương với Auto: đi từ mép phải lúc 06:00 đến mép trái lúc 18:00.
   const minutes = date.getHours() * 60 + date.getMinutes();
-  return Math.max(0, Math.min(100, (1 - (minutes - 6 * 60) / (12 * 60)) * 100));
+  const daylightMinutes = (NIGHT_START_HOUR - DAY_START_HOUR) * 60;
+  return (1 - (minutes - DAY_START_HOUR * 60) / daylightMinutes) * 100;
 }
 
-function getLayerColor(layerId: string, property: string, palette: typeof PALETTES.evening): string {
+function getLayerColor(layerId: string, property: string): string {
+  const palette = NIGHT_PALETTE;
   const isWater = /^(water|vn-disputed-islands-label-mask)/.test(layerId);
   if (property === "text-halo-color") return isWater ? palette.water : palette.land;
   if (property === "text-color" || property === "icon-color") {
@@ -105,7 +90,7 @@ export function getMapPaintProperties(stage: MapTimeStage) {
         .filter(([property]) => property.endsWith("-color"))
         .map(([property, value]) => [property, stage === "daytime"
           ? structuredClone(value)
-          : recolor(value, getLayerColor(layer.id, property, PALETTES[stage]))]),
+          : recolor(value, getLayerColor(layer.id, property))]),
     ),
   }));
 }

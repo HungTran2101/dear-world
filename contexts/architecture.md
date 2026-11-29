@@ -24,7 +24,7 @@ The globe and street map share one camera. Zoom controls the transition between 
 
 ### Lighting and globe interaction
 
-Auto lighting uses the browser clock. Daytime begins at 06:00, evening at 15:00 and nighttime at 18:00. The map checks the time on minute boundaries and when focus or visibility returns. Manual choices persist under `pm_map_time_mode`. Missing or invalid preferences fall back to Auto. The circular theme reveal starts at the toolbar control and covers portaled UI as well as the map. Initial load and reduced motion apply the palette immediately. Rapid changes settle on the last choice.
+Auto lighting uses the browser clock. The daytime palette runs from 06:00 until 18:00, when the nighttime palette takes over. The sun moves across the map throughout the daytime period. The map checks the time on minute boundaries and when focus or visibility returns. Manual choices persist under `pm_map_time_mode`. Missing or invalid preferences, including the former Evening choice, fall back to Auto. The circular theme reveal starts at the toolbar control and covers portaled UI as well as the map. Initial load and reduced motion apply the palette immediately. Rapid changes settle on the last choice.
 
 DOM markers and their WebGL hit areas share the globe transition scale. Markers behind the globe are hidden and clicking empty space cannot place a pin. Resizing keeps the globe framed and recalculates marker opacity. The dialog cancels obsolete detail requests and distinguishes loading, retry and missing-thought states.
 

@@ -80,9 +80,7 @@ export const useSystemStore = create<SystemState>((set) => ({
     if (typeof window === 'undefined') return;
     try {
       const savedMode = window.localStorage.getItem(MAP_TIME_MODE_KEY);
-      if (savedMode === 'auto' || savedMode === 'daytime' || savedMode === 'evening' || savedMode === 'nighttime') {
-        set({ mapTimeMode: savedMode });
-      }
+      set({ mapTimeMode: savedMode === 'daytime' || savedMode === 'nighttime' ? savedMode : 'auto' });
     } catch {
       // Không đọc được lựa chọn đã lưu thì giữ mặc định Auto khi mở trang.
     }

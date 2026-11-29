@@ -6,7 +6,7 @@ import { useClientSession } from "@/components/ClientSession";
 import { useError } from "@/components/shared/ErrorProvider";
 import { setLocale } from "@/services/locale";
 import { useSystemStore } from "@/store/systemStore";
-import { Clock3, History, Languages, LogOut, Moon, Sun, Sunset } from "lucide-react";
+import { Clock3, History, Languages, LogOut, Moon, Sun } from "lucide-react";
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -26,7 +26,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 const TIME_ACTIONS = [
   { value: "auto", icon: Clock3 },
   { value: "daytime", icon: Sun },
-  { value: "evening", icon: Sunset },
   { value: "nighttime", icon: Moon },
 ] as const;
 
