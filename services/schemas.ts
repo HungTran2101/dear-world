@@ -159,17 +159,19 @@ export const submissionCreateSchema = yup.object({
     .required("validation.required"),
   status: submissionStatus().default(DEFAULT_SUBMISSION_STATUS).defined(),
   validity: submissionValidity().default(DEFAULT_SUBMISSION_VALIDITY).defined(),
-  confirmPublish: yup.boolean().default(false).defined(),
 });
-export const submissionUpdateSchema = yup
+const submissionModerationSchema = yup
   .object({
     status: submissionStatus().optional(),
     validity: submissionValidity().optional(),
-    confirmPublish: yup.boolean().optional(),
   })
   .noUnknown()
   .strict()
   .test("change", "errors.validation", (value) => Boolean(value.status || value.validity));
+export const submissionUpdateSchema = submissionModerationSchema.shape({
+  // Cho phép các tab CMS đang mở gửi payload cũ mà không dùng trường này khi cập nhật.
+  confirmPublish: yup.mixed().nullable().optional(),
+});
 export const submissionBulkSchema = submissionUpdateSchema
   .shape({
     ids: recordIds(),
@@ -189,7 +191,29 @@ export const submissionListSchema = listSchema.shape({
 });
 export type SubmissionCreateValues = yup.InferType<typeof submissionCreateSchema>;
 
-export type SubmissionUpdateValues = yup.InferType<typeof submissionUpdateSchema>;
+export type SubmissionUpdateValues = yup.InferType<typeof submissionModerationSchema>;
+
+export const contentFilterKeywordSchema = yup.object({
+  keyword: yup
+    .string()
+    .trim()
+    .required("contentFilter.errors.keywordRequired")
+    .max(constants.MAX_DESCRIPTION_LENGTH, "contentFilter.errors.keywordLength"),
+});
+
+export const contentFilterRegexSchema = yup.object({
+  pattern: yup
+    .string()
+    .required("contentFilter.errors.patternRequired")
+    .max(512, "contentFilter.errors.patternLength")
+    .test("non-blank", "contentFilter.errors.patternRequired", (value) => Boolean(value?.trim())),
+  flags: yup
+    .string()
+    .default("i")
+    .trim()
+    .matches(/^(?!.*(.).*\1)[ims]{0,3}$/, "contentFilter.errors.flags")
+    .transform((value: unknown) => typeof value === "string" ? [...value].sort().join("") : value),
+});
 
 const clientStatus = () =>
   yup

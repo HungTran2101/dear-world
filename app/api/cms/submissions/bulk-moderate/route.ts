@@ -1,7 +1,5 @@
 import {
   assertModerationPermission,
-  assertPublicationConfirmed,
-  countNonValidPublications,
   submissionModerationData,
 } from "@/app/api/_shared";
 import { prisma } from "@/lib/prisma";
@@ -29,21 +27,12 @@ export async function POST(request: Request) {
     assertModerationPermission(actor, data);
     await prisma.$transaction(
       async (tx) => {
-        const rows = await tx.submission.findMany({
-          where: { id: { in: ids } },
-          select: { status: true, validity: true },
-        });
-        if (rows.length !== ids.length)
-          throw new CmsHttpError(409, "errors.conflict");
-        // Không cập nhật một phần nếu còn bài cần xác nhận hoặc ID đã bị xóa.
-        assertPublicationConfirmed(
-          countNonValidPublications(rows, data),
-          data.confirmPublish,
-        );
-        await tx.submission.updateMany({
+        const { count } = await tx.submission.updateMany({
           where: { id: { in: ids } },
           data: submissionModerationData(data, actor.name),
         });
+        // Rollback cả lô nếu có thought đã bị xóa.
+        if (count !== ids.length) throw new CmsHttpError(409, "errors.conflict");
       },
       { isolationLevel: "Serializable" },
     );

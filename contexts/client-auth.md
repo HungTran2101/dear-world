@@ -33,6 +33,8 @@ If Resend rejects an email because its daily or monthly quota is exhausted, regi
 
 The eleventh valid submission rejected by those limits in ten minutes triggers a seven-day suspension. The third time the account crosses the threshold, the server bans it from submission. The request that triggers the restriction returns `403` with `suspended` or `banned`.
 
+The API checks the session, input, account status and quota before running the content filter. It rechecks status and quota under the account lock before saving so simultaneous requests honor the same limits. An eligible request with a content match returns `422` with `code: "invalid_content"` and the matched keywords and text. The writer shows the matches in a dialog, preserves the draft and pin, and skips refreshing the session because quota is unchanged. If the filter is unavailable and the thought can be saved, creation returns `201` with `status: "unpublished"` and the save counts toward quota. The writer follows the normal success path and skips opening a hidden pin. The saved thought is available in private history for the author and awaits inspection in the CMS.
+
 ## Visibility and author actions
 
 | Thought state | Map and direct links | Author’s private history |

@@ -21,6 +21,7 @@ export const ROUTE_PATHS = {
   DASHBOARD: "/cms",
   LOGIN: "/cms/login",
   SUBMISSIONS: "/cms/submissions",
+  CONTENT_FILTERS: "/cms/content-filters",
   CLIENT_USERS: "/cms/client-users",
   CLIENT_USER_DETAIL: "/cms/client-users/detail",
   SUBMISSION_DETAIL: "/cms/submissions/detail",

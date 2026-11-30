@@ -30,7 +30,7 @@ DOM markers and their WebGL hit areas share the globe transition scale. Markers 
 
 ## Writing and history
 
-`SubmissionForm` reads the draft coordinates from `usePinStore` and invokes map commands through `useSubmissionMapStore`. During submission the map pauses interaction and hides the draft pin. A successful save clears the draft, invalidates the account’s history and refreshes visible positions. The camera moves past the clustering threshold while preserving a closer existing zoom. If the save succeeds but the map refresh fails, the UI reports the refresh failure separately. On unmount the form cancels pending animation and requests and releases the map.
+`SubmissionForm` reads the draft coordinates from `usePinStore` and invokes map commands through `useSubmissionMapStore`. During submission the map pauses interaction and hides the draft pin. A successful save clears the draft, invalidates the account’s history and refreshes visible positions. For a published thought, the camera moves past the clustering threshold while preserving a closer existing zoom. If the save succeeds but the map refresh fails, the UI reports the refresh failure separately. On unmount the form cancels pending animation and requests and releases the map.
 
 TanStack Query manages remote reads and mutations. Private history queries include account identity. The history panel owns debounced search, pagination, navigation and deletion confirmation. See [client accounts and ownership](client-auth.md) for the access contract.
 

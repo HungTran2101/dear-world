@@ -2,7 +2,6 @@ import { permissions } from "@/services/permission";
 import { DEFAULT_SUBMISSION_STATUS, DEFAULT_SUBMISSION_VALIDITY } from "@/services/constant";
 import {
   assertModerationPermission,
-  assertPublicationConfirmed,
   serializeSubmission,
 } from "@/app/api/_shared";
 import type { PaginatedResponse } from "@/services/shared/pagination";
@@ -10,6 +9,8 @@ import type { CmsSubmissionRecord } from "@/services/cms/submissions/types";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { fetchWeatherAtmosphere } from "@/lib/weather";
+import { checkThoughtContent } from "@/lib/contentFilter";
+import { INVALID_CONTENT } from "@/services/shared/content-filter";
 import { toDatabaseValidity } from "@/lib/submissionModeration";
 import { requireCmsSession } from "@/app/api/_handlers/auth";
 import { cmsJson, parseBody, withCmsRequest } from "@/app/api/_handlers/http";
@@ -76,18 +77,19 @@ export async function POST(request: Request) {
         ? { validity: data.validity }
         : {}),
     });
-    assertPublicationConfirmed(
-      Number(data.status === "published" && data.validity !== "valid"),
-      data.confirmPublish,
-    );
+    const content = await checkThoughtContent(data.description);
+    if (content.kind === "invalid")
+      return cmsJson({ error: "submission.invalidContent.title", code: INVALID_CONTENT, ...content.matches }, 422);
+    const status = content.kind === "unavailable" ? "unpublished" : data.status;
+    const validity = content.kind === "unavailable" ? "need-inspect" : data.validity;
     const weather = await fetchWeatherAtmosphere(data.lat, data.lng);
     const row = await prisma.submission.create({
       data: {
         description: data.description,
         lat: data.lat,
         lng: data.lng,
-        status: data.status,
-        validity: toDatabaseValidity(data.validity),
+        status,
+        validity: toDatabaseValidity(validity),
         createdBy: actor.name,
         createdFrom: "cms",
         updatedBy: actor.name,

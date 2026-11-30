@@ -3,6 +3,7 @@ import { ApiError } from "@/services/shared/errors";
 import type { SubmissionBounds } from "@/lib/submissionBounds";
 import type {
   CreateSubmissionPayload,
+  CreateSubmissionResponse,
   Submission,
   SubmissionHistoryPage,
   SubmissionPin,
@@ -42,7 +43,7 @@ export function getSubmissionById(id: string, options?: ApiRequestOptions) {
 }
 
 export function createSubmission(payload: CreateSubmissionPayload, options?: ApiRequestOptions) {
-  return apiRequest<Submission>("/api/submissions", {
+  return apiRequest<CreateSubmissionResponse>("/api/submissions", {
     ...options,
     credentials: "same-origin",
     cache: "no-store",

@@ -34,6 +34,11 @@
     "disclaimer": "Map's data is for reference; not authoritative on borders or sovereignty."
   },
   "submission": {
+    "invalidContent": {
+      "title": "This thought needs a small edit",
+      "description": "A few words, links, or email addresses in this thought aren’t suitable for sharing on Dear World. You can edit the parts below and send it again.",
+      "edit": "Back to editing"
+    },
     "descriptionLabel": "What are you thinking?",
     "descriptionPlaceholder": "A quiet thought, a feeling, a memory…",
     "descriptionRequired": "Please share what is on your mind",

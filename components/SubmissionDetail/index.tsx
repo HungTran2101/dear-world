@@ -4,6 +4,7 @@ import { Field, FieldLabel, FieldError } from "@/components/ui/field";
 
 import { constants } from "@/app/api/constant";
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
+import { ContentMatchList } from "@/components/shared/ContentMatchList";
 import { CmsPageContent } from "@/components/shared/CmsPageContent";
 import { ErrorNotice, applyFormError, useCmsText } from "@/components/shared/Forms";
 import { Header } from "@/components/shared/Header";
@@ -34,6 +35,7 @@ import {
   type SubmissionUpdateValues,
 } from "@/services/schemas";
 import type { CmsPageProps } from "@/services/shared/types";
+import { getInvalidContent } from "@/services/shared/content-filter";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -74,6 +76,7 @@ function SubmissionEditor({
     reset,
     handleSubmit,
     setError: setFieldError,
+    setFocus,
     formState: { errors, isSubmitting: formSubmitting },
   } = useForm<SubmissionCreateValues>({
     resolver: yupResolver(submissionCreateSchema),
@@ -83,12 +86,11 @@ function SubmissionEditor({
       lng: 0,
       status: DEFAULT_SUBMISSION_STATUS,
       validity: DEFAULT_SUBMISSION_VALIDITY,
-      confirmPublish: false,
     },
   });
   useEffect(() => {
     if (query.data && !hydrated.current) {
-      reset({ ...query.data, confirmPublish: false });
+      reset(query.data);
       hydrated.current = true;
     }
   }, [query.data, reset]);
@@ -101,9 +103,7 @@ function SubmissionEditor({
       values: SubmissionCreateValues;
       change: SubmissionUpdateValues;
     }) => confirmPublish(
-      (confirmed) => id
-        ? updateCmsSubmission(id, { ...change, confirmPublish: confirmed })
-        : createCmsSubmission({ ...values, confirmPublish: confirmed }),
+      () => id ? updateCmsSubmission(id, change) : createCmsSubmission(values),
       [id && query.data ? query.data : values],
       change,
     ),
@@ -114,6 +114,22 @@ function SubmissionEditor({
       router.push(backHref);
     },
     onError: (error) => {
+      const matches = id ? null : getInvalidContent(error);
+      if (matches) {
+        modal.warning({
+          title: t("submission.invalidContent.title"),
+          description: t("submission.invalidContent.description"),
+          content: <ContentMatchList matches={matches} />,
+          okText: t("submission.invalidContent.edit"),
+          contentProps: {
+            onCloseAutoFocus: (event) => {
+              event.preventDefault();
+              setFocus("description");
+            },
+          },
+        });
+        return;
+      }
       setError(error);
       applyFormError(error, setFieldError);
     },

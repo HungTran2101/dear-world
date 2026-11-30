@@ -34,6 +34,11 @@
     "disclaimer": "Dữ liệu bản đồ chỉ tham khảo; không xác lập biên giới, chủ quyền."
   },
   "submission": {
+    "invalidContent": {
+      "title": "Tâm tư này cần sửa một chút",
+      "description": "Có vài từ, đường dẫn hoặc địa chỉ email chưa phù hợp để chia sẻ trên Dear World. Bạn có thể sửa những chỗ dưới đây rồi gửi lại nhé.",
+      "edit": "Quay lại chỉnh sửa"
+    },
     "descriptionLabel": "Bạn đang nghĩ gì?",
     "descriptionPlaceholder": "Một suy nghĩ nhỏ, một cảm xúc, một ký ức…",
     "descriptionRequired": "Hãy điền suy nghĩ của mình nhé",

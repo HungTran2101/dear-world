@@ -4,6 +4,7 @@ import { hashPassword } from "better-auth/crypto";
 import { Prisma, type User } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { ClientHttpError } from "@/lib/clientErrors";
+import type { ThoughtContentCheck } from "@/lib/contentFilter";
 import { CLIENT_LIMITS } from "@/app/api/client/constant";
 import type { ClientIdentity, ClientStatus } from "@/services/client-auth/types";
 import {
@@ -247,41 +248,60 @@ export async function cleanupExpiredClients(now = new Date()) {
   });
   return deleted;
 }
+async function checkClientThoughtEligibility(tx: Prisma.TransactionClient, id: string) {
+  const user = await readClient(tx, id);
+  if (!user) return new ClientHttpError(401, "unauthorized");
+  if (user.clientStatus !== "verified") return new ClientHttpError(403, user.clientStatus);
+  const now = new Date();
+  const identity = clientIdentity(user, now);
+  const state = user.submissionLimit;
+  const rejectedAt = (state?.rejectedAt ?? []).filter(
+    (date) => date.getTime() > now.getTime() - CLIENT_LIMITS.ABUSE_WINDOW_MS,
+  );
+  if (identity.availability === "ready") return { state, now, rejectedAt };
+
+  rejectedAt.push(now);
+  if (rejectedAt.length > CLIENT_LIMITS.MAX_REJECTED_ATTEMPTS) {
+    const restriction = suspensionData(user, now);
+    await tx.user.update({ where: { id }, data: { ...restriction, statusUpdatedBy: null } });
+    await tx.clientSubmissionLimit.update({ where: { userId: id }, data: { rejectedAt: [] } });
+    return new ClientHttpError(403, restriction.clientStatus);
+  }
+  await tx.clientSubmissionLimit.update({ where: { userId: id }, data: { rejectedAt } });
+  return new ClientHttpError(
+    429,
+    identity.availability,
+    identity.availableAt ? new Date(identity.availableAt) : undefined,
+  );
+}
+
+export async function requireClientThoughtEligibility(id: string) {
+  // Trả lỗi sau khi transaction đã commit để giữ bộ đếm các lần vượt giới hạn.
+  const result = await prisma.$transaction((tx) => checkClientThoughtEligibility(tx, id));
+  if (result instanceof ClientHttpError) throw result;
+}
+
 export async function saveClientThought(
   id: string,
   data: Pick<
     Prisma.SubmissionCreateInput,
     "description" | "lat" | "lng" | "weather_summary" | "weather_code"
   >,
+  content: ThoughtContentCheck,
 ) {
-  // Kết quả từ chối phải commit trước khi trả lỗi HTTP để không rollback bộ đếm vi phạm.
   const result = await prisma.$transaction(async (tx) => {
-    const user = await readClient(tx, id);
-    if (!user) return { code: "unauthorized", status: 401 };
-    if (user.clientStatus !== "verified") return { code: user.clientStatus, status: 403 };
-    const now = new Date();
-    const identity = clientIdentity(user, now);
-    const state = user.submissionLimit;
-    const rejectedAt = (state?.rejectedAt ?? []).filter(
-      (date) => date.getTime() > now.getTime() - CLIENT_LIMITS.ABUSE_WINDOW_MS,
-    );
-    if (identity.availability !== "ready") {
-      rejectedAt.push(now);
-      if (rejectedAt.length > CLIENT_LIMITS.MAX_REJECTED_ATTEMPTS) {
-        const restriction = suspensionData(user, now);
-        await tx.user.update({ where: { id }, data: { ...restriction, statusUpdatedBy: null } });
-        await tx.clientSubmissionLimit.update({ where: { userId: id }, data: { rejectedAt: [] } });
-        return { code: restriction.clientStatus, status: 403 };
-      }
-      await tx.clientSubmissionLimit.update({ where: { userId: id }, data: { rejectedAt } });
-      return {
-        code: identity.availability,
-        status: 429,
-        retryAt: identity.availableAt ? new Date(identity.availableAt) : undefined,
-      };
-    }
+    // Giữ khóa khi kiểm tra lại và ghi để các request đồng thời dùng chung quota.
+    const eligibility = await checkClientThoughtEligibility(tx, id);
+    if (eligibility instanceof ClientHttpError) return eligibility;
+    const { state, now, rejectedAt } = eligibility;
+    if (content.kind === "invalid") return { matches: content.matches };
     const submission = await tx.submission.create({
-      data: { ...data, clientUserId: id, updatedBy: "client" },
+      data: {
+        ...data,
+        clientUserId: id,
+        updatedBy: "client",
+        ...(content.kind === "unavailable" ? { status: "unpublished", validity: "need_inspect" } : {}),
+      },
       select: {
         id: true,
         description: true,
@@ -289,6 +309,7 @@ export async function saveClientThought(
         lng: true,
         weather_summary: true,
         weather_code: true,
+        status: true,
       },
     });
     const submissions = state?.day === hostingDay(now) ? state.submissions + 1 : 1;
@@ -300,6 +321,6 @@ export async function saveClientThought(
     });
     return { submission };
   });
-  if ("code" in result) throw new ClientHttpError(result.status!, result.code!, result.retryAt);
-  return result.submission;
+  if (result instanceof ClientHttpError) throw result;
+  return result;
 }

@@ -89,10 +89,7 @@ export function SubmissionsPage({ permission }: CmsPageProps) {
         ? { status: value as SubmissionStatus }
         : { validity: value as SubmissionValidity };
       return confirmPublish(
-        (confirmed) => bulkModerateCmsSubmissions(
-          rows.map(({ id }) => id),
-          { ...change, confirmPublish: confirmed },
-        ),
+        () => bulkModerateCmsSubmissions(rows.map(({ id }) => id), change),
         rows,
         change,
       );

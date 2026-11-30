@@ -13,6 +13,11 @@ export const permissions = {
   SUBMISSION_DELETE: "submission.delete",
   SUBMISSION_UPDATE_STATUS: "submission.updateSubmissionStatus",
   SUBMISSION_UPDATE_VALIDITY: "submission.updateSubmissionValidity",
+  CONTENT_FILTER_SHOW: "contentFilter.show",
+  CONTENT_FILTER_KEYWORD_CREATE: "contentFilter.filterKeywordCreate",
+  CONTENT_FILTER_KEYWORD_DELETE: "contentFilter.filterKeywordDelete",
+  CONTENT_FILTER_REGEX_CREATE: "contentFilter.filterRegexCreate",
+  CONTENT_FILTER_REGEX_DELETE: "contentFilter.filterRegexDelete",
   ACCOUNT_SHOW: "account.show",
   ACCOUNT_CREATE: "account.create",
   ACCOUNT_UPDATE: "account.update",
@@ -24,6 +29,18 @@ export const permissions = {
   ROLE_DELETE: "role.delete",
 } as const;
 export type PermissionKey = (typeof permissions)[keyof typeof permissions];
+
+const legacyContentFilterPermissions = new Map<string, PermissionKey>([
+  ["contentFilterKeyword.create", permissions.CONTENT_FILTER_KEYWORD_CREATE],
+  ["contentFilterKeyword.delete", permissions.CONTENT_FILTER_KEYWORD_DELETE],
+  ["contentFilterRegex.create", permissions.CONTENT_FILTER_REGEX_CREATE],
+  ["contentFilterRegex.delete", permissions.CONTENT_FILTER_REGEX_DELETE],
+]);
+
+export function normalizePermissionKeys(scopes: readonly string[]): string[] {
+  // Vai trò đã lưu theo mã cũ sẽ dùng mã mới khi đọc và khi được lưu lại từ CMS.
+  return [...new Set(scopes.map((scope) => legacyContentFilterPermissions.get(scope) ?? scope))];
+}
 
 export type DefaultPermissions = Partial<
   Record<"show" | "create" | "update" | "delete", PermissionKey>
@@ -47,6 +64,15 @@ export interface PagePermission {
   custom: string[];
 }
 
+export const contentFilterActions = {
+  keyword: { create: permissions.CONTENT_FILTER_KEYWORD_CREATE, delete: permissions.CONTENT_FILTER_KEYWORD_DELETE },
+  regex: { create: permissions.CONTENT_FILTER_REGEX_CREATE, delete: permissions.CONTENT_FILTER_REGEX_DELETE },
+} as const;
+const contentFilterCustomPermissions = [
+  ...Object.values(contentFilterActions.keyword),
+  ...Object.values(contentFilterActions.regex),
+];
+
 export const permissionModules: readonly PermissionModule[] = [
   {
     key: "dashboard",
@@ -63,6 +89,11 @@ export const permissionModules: readonly PermissionModule[] = [
       delete: permissions.SUBMISSION_DELETE,
     },
     custom: [permissions.SUBMISSION_UPDATE_STATUS, permissions.SUBMISSION_UPDATE_VALIDITY],
+  },
+  {
+    key: "contentFilter",
+    defaults: { show: permissions.CONTENT_FILTER_SHOW },
+    custom: contentFilterCustomPermissions,
   },
   {
     key: "clientUser",
@@ -124,6 +155,10 @@ export const ROUTES_PERMISSIONS = {
   [ROUTE_PATHS.CLIENT_USER_DETAIL]: CLIENT_USER_PERMISSION_RULES,
   [ROUTE_PATHS.SUBMISSIONS]: SUBMISSION_PERMISSION_RULES,
   [ROUTE_PATHS.SUBMISSION_DETAIL]: SUBMISSION_PERMISSION_RULES,
+  [ROUTE_PATHS.CONTENT_FILTERS]: {
+    show: permissions.CONTENT_FILTER_SHOW,
+    custom: contentFilterCustomPermissions,
+  },
   [ROUTE_PATHS.DASHBOARD]: {
     show: permissions.DASHBOARD_SHOW,
   },
@@ -138,6 +173,7 @@ export const ROUTES_PERMISSIONS = {
 export const CMS_LANDING_ROUTES = [
   [ROUTE_PATHS.DASHBOARD, permissions.DASHBOARD_SHOW],
   [ROUTE_PATHS.SUBMISSIONS, permissions.SUBMISSION_SHOW],
+  [ROUTE_PATHS.CONTENT_FILTERS, permissions.CONTENT_FILTER_SHOW],
   [ROUTE_PATHS.CLIENT_USERS, permissions.CLIENT_USER_SHOW],
   [ROUTE_PATHS.ACCOUNTS, permissions.ACCOUNT_SHOW],
   [ROUTE_PATHS.ROLES, permissions.ROLE_SHOW],

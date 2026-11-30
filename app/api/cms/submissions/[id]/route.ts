@@ -1,8 +1,6 @@
 import { permissions } from "@/services/permission";
 import {
   assertModerationPermission,
-  assertPublicationConfirmed,
-  countNonValidPublications,
   submissionModerationData,
   serializeSubmission,
 } from "@/app/api/_shared";
@@ -43,22 +41,10 @@ export async function PATCH(
     const { id } = await context.params;
     const data = await parseBody(request, submissionUpdateSchema);
     assertModerationPermission(actor, data);
-    const row = await prisma.$transaction(
-      async (tx) => {
-        const existing = await tx.submission.findUnique({ where: { id } });
-        if (!existing) throw new CmsHttpError(404, "errors.notFound");
-        // Đọc trạng thái và cập nhật trong cùng transaction để cảnh báo không dựa vào dữ liệu cũ của UI.
-        assertPublicationConfirmed(
-          countNonValidPublications([existing], data),
-          data.confirmPublish,
-        );
-        return tx.submission.update({
-          where: { id },
-          data: submissionModerationData(data, actor.name),
-        });
-      },
-      { isolationLevel: "Serializable" },
-    );
+    const row = await prisma.submission.update({
+      where: { id },
+      data: submissionModerationData(data, actor.name),
+    });
     return cmsJson(serializeSubmission(row));
   });
 }

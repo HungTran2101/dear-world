@@ -2,6 +2,7 @@ import { ROUTE_PATHS } from "@/services/constant";
 import { permissions, type PermissionKey } from "@/services/permission";
 import type { HTMLAttributeAnchorTarget } from "react";
 import {
+  Filter,
   LayoutDashboard,
   MapPin,
   Settings,
@@ -41,6 +42,13 @@ export const sidebarItems: SidebarItem[] = [
         href: ROUTE_PATHS.SUBMISSIONS,
         showRole: permissions.SUBMISSION_SHOW,
         childRoutes: [ROUTE_PATHS.SUBMISSION_DETAIL],
+      },
+      {
+        key: "contentFilters",
+        name: "nav.contentFilters",
+        icon: Filter,
+        href: ROUTE_PATHS.CONTENT_FILTERS,
+        showRole: permissions.CONTENT_FILTER_SHOW,
       },
       {
         key: "clientUsers",

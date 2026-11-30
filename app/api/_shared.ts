@@ -76,28 +76,6 @@ export function assertModerationPermission(
   }
 }
 
-export function assertPublicationConfirmed(
-  nonValidCount: number,
-  confirmed?: boolean,
-) {
-  if (nonValidCount && !confirmed) {
-    throw new CmsHttpError(409, "errors.confirmPublish", undefined, {
-      nonValidCount,
-    });
-  }
-}
-
-export function countNonValidPublications(
-  rows: Pick<Submission, "status" | "validity">[],
-  data: SubmissionUpdateValues,
-) {
-  return rows.filter(
-    (row) =>
-      (data.status ?? row.status) === "published" &&
-      (data.validity ?? serializeValidity(row.validity)) !== "valid",
-  ).length;
-}
-
 export function submissionModerationData(
   data: SubmissionUpdateValues,
   actorName: string,

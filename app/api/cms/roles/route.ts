@@ -1,4 +1,4 @@
-import { permissions } from "@/services/permission";
+import { normalizePermissionKeys, permissions } from "@/services/permission";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 import { requireCmsSession } from "@/app/api/_handlers/auth";
@@ -38,6 +38,7 @@ export async function GET(request: Request) {
         return {
           items: items.map((role) => ({
             ...role,
+            permissions: normalizePermissionKeys(role.permissions),
             createdAt: role.createdAt.toISOString(),
             updatedAt: role.updatedAt.toISOString(),
           })),

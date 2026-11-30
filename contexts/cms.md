@@ -6,12 +6,13 @@ Dear World’s CMS is the internal workspace for reviewing thoughts, managing cl
 
 Staff sign in with a username and password. Protected pages validate the CMS session on the server before rendering. APIs independently check the active account and its current permissions. Effective scopes combine the account’s roles. System accounts and roles are protected from ordinary administration.
 
-`services/constant.ts` defines page paths. `services/permission.ts` defines permission keys, module actions, protected-route rules and landing priority. Each protected page uses `createProtectedPage` and receives its resolved permissions. The sidebar and action controls use those same rules. The landing order is Dashboard, Submissions, Client users, Accounts, then Roles. Staff without access to any module see the no-access state.
+`services/constant.ts` defines page paths. `services/permission.ts` defines permission keys, module actions, protected-route rules and landing priority. Each protected page uses `createProtectedPage` and receives its resolved permissions. The sidebar and action controls use those same rules. The landing order is Dashboard, Submissions, Content filters, Client users, Accounts, then Roles. Staff without access to any module see the no-access state.
 
 | Page | Purpose |
 | --- | --- |
 | `/cms` | Dashboard, subject to `dashboard.show` |
 | `/cms/submissions` and `/cms/submissions/detail` | Review, create, moderate and delete thoughts |
+| `/cms/content-filters` | Manage blocked keywords and regular expressions |
 | `/cms/client-users` and `/cms/client-users/detail` | Search client accounts and manage their status |
 | `/cms/accounts` and `/cms/accounts/detail` | Manage staff accounts, role assignments and password resets |
 | `/cms/roles` and `/cms/roles/detail` | Configure roles from the permission catalog |
@@ -27,7 +28,19 @@ Detail pages create a record when the URL has no ID and load an existing record 
 
 **Submissions.** Staff can filter by description, publication status and validity. Coordinates link to the public map, where ordinary visibility checks apply. Creation accepts description, coordinates and initial state. Existing content, coordinates, weather and provenance are read-only. Publication and validity have independent permissions. Deletion requires `submission.delete`.
 
-New thoughts default to `published` and `need-inspect`. Creating or moderating a thought into a published, non-valid state requires explicit confirmation. The API returns 409 with `errors.confirmPublish` and `details.nonValidCount` when confirmation is missing. The UI confirms the affected count before sending `confirmPublish: true` and handles stale counts from the server. Bulk moderation accepts deduplicated IDs and exactly one status or validity change. Bulk moderation and deletion are atomic.
+New thoughts default to `published` and `need-inspect`. Before creating or moderating thoughts into a published, non-valid state, the CMS UI confirms the affected count using the records and changes it displays. Confirming sends one request, and canceling sends none. The APIs enforce session, permissions and validation, and ignore the legacy `confirmPublish` field. Bulk moderation accepts deduplicated IDs and exactly one status or validity change. Bulk moderation and deletion are atomic.
+
+**Content filters.** Both tabs show rule tags. The Keyword tab loads 50 rules per page, ordered by normalized keyword. It searches all keywords through the API and returns to page 1 when the search changes. The Regex tab filters its tag list in the browser. Use `contentFilter.show` for the page and lists. The Content filters row in the role matrix groups the extra permissions `contentFilter.filterKeywordCreate`, `contentFilter.filterKeywordDelete`, `contentFilter.filterRegexCreate` and `contentFilter.filterRegexDelete`. The CMS translates the previous permission keys when reading roles and resolving session scopes. Saving a role from the CMS writes the current keys. Keyword rules match case-insensitive substrings with accents preserved. Regex rules use RE2 syntax and accept the optional flags `i`, `m` and `s`. After applying the schema, import [`scripts/content-filter-keywords.csv`](../scripts/content-filter-keywords.csv) in the Keyword tab and [`scripts/content-filter-regexes.csv`](../scripts/content-filter-regexes.csv) in the Regex tab to load the starter rules. The regex file covers links, public domains, email addresses and common obfuscations.
+
+Both creation routes use the same versioned server cache. Changes to keywords or regexes and the version increment commit together. The CMS creation API checks session, input and permissions before checking content. A match returns 422 with `code: "invalid_content"`, `matchedKeywords` and `matchedFragments`. The editor shows keywords and regex matches together as bordered tags that wrap, and preserves the form. When the filter is unavailable, the API can save with `unpublished` and `need-inspect` and return the normal creation response. Changes only apply to new thoughts.
+
+PostgreSQL stores filter data in `content_filter_keywords`, `content_filter_regexes` and `content_filter_revisions`. If the development database already has the three original Prisma-named tables, run these renames in the configured schema before `pnpm db:push` and `pnpm prisma:generate` to preserve rules and revision history.
+
+The keyword file combines the Vietnamese list by Blue Eyes and the English list by David Sojevic. It keeps every distinct entry after applying the same normalization as the importer. Short entries can match inside ordinary words because keyword rules match substrings. [Vietnamese list](https://github.com/blue-eyes-vn/vietnamese-offensive-words/blob/main/vn_offensive_words.txt) · [English list](https://github.com/dsojevic/profanity-list/blob/main/en.txt) · [MIT notices](../LICENSE)
+
+The page header shows CSV actions for the active tab. The compact add form and rule list use the CMS `rounded-lg` radius (8px). They use a 2/8 split on desktop and stack on narrow screens. Both tabs offer a template and a full export in UTF-8 CSV with BOM. Export reads the current list and includes every rule in the tab. The keyword header is `keyword`. The regex template uses `pattern,flags`, with a blank flag cell meaning no flags. Regex export adds `matchMode`. Imports without the mode column use `text`. The `link` mode requires a named `fragment` group, and `public_domain` also requires `host`. Each data row represents one rule. Export adds a protective tab to formula-like text, and the regex export format escapes a literal leading tab so reimport preserves the stored pattern.
+
+Template downloads and export require page access. Upload requires the create permission for the selected rule type. It accepts a `text/csv` request body up to 1 MiB, with up to 5,000 keyword rows or 1,000 regex rows. Blank rows are ignored. An invalid row prevents the entire import. The response reports line numbers and localized error keys where available. A valid import appends new rules and skips duplicates using the existing unique keys. It returns `{ added, skippedDuplicates }`. The upload dialog stays open and shows the added and skipped counts. The batch and cache version update commit together.
 
 **Client users.** The list supports email search and a status filter. Existing email and password are read-only. Creating an account, changing its status, deleting it and revoking a ban each require the corresponding permission. Choosing a non-default initial status also requires status-change permission. A verified account retains its verification. Client status audit fields identify the latest change and its CMS actor when available.
 
@@ -41,11 +54,13 @@ Dashboard summary offers seven days, thirty days and all time. Trend has its own
 
 ## Lists and forms
 
-Each CRUD list owns its header, breadcrumbs, columns, row actions, selection and table composition. Use `useCRUDPage` for list queries, URL state and deletion. Committed search, filters, page and page size survive navigation. Search and filter changes return to the first page. Empty results use page 1. Deletion clamps the current page to the available range.
+Each paginated CRUD table owns its header, breadcrumbs, columns, row actions, selection and table composition. Use `useCRUDPage` for list queries, URL state and deletion. Committed search, filters, page and page size survive navigation. Search and filter changes return to the first page. Empty results use page 1. Deletion clamps the current page to the available range.
 
-Every list declares `createdAt` immediately before Actions. Use `common.createdAt` and `formatDateTime` for `HH:mm dd/MM/yyyy` in the browser time zone. Center the Actions heading and cells. Navigation uses links and mutations use buttons. Icon controls need localized tooltips and accessible names.
+Every CRUD table declares `createdAt` immediately before Actions. Use `common.createdAt` and `formatDateTime` for `HH:mm dd/MM/yyyy` in the browser time zone. Center the Actions heading and cells. Navigation uses links and mutations use buttons. Icon controls need localized tooltips and accessible names.
 
 Forms use React Hook Form and shared Yup schemas. Keep labels, field errors, focus handling and pending states accessible in both languages. A detail form hydrates for its record identity and preserves edits during background refreshes. Destructive actions require confirmation. Failed mutations preserve user input or selection. The UI owns confirmation, query invalidation, navigation and logout broadcasting.
+
+The content filter forms and API share validation from `services/schemas.ts`. The module’s form value types are inferred from those schemas and exported from `services/cms/content-filters/types.ts`.
 
 The CMS sets `--cms-control-height` to `36px` on `.cms` and `.cms-popup`, including dialogs rendered through a portal. Inputs, buttons and selects use this height by default. Use an explicit size variant, a height utility or component CSS for a control that needs a different height. Checkboxes keep their compact size, and multiselects use the default as a minimum so selected values can wrap.
 
@@ -72,10 +87,11 @@ CMS components call named functions from `services/cms/<module>/index.ts`. Servi
 | `accounts`, `roles` | GET lists and details, POST creation and bulk deletion, PATCH updates. Accounts also support POST password reset by ID. |
 | `nopermission/options/roles` | GET assignable roles with a valid CMS session |
 | `submissions` | GET lists and details, POST creation, PATCH moderation, POST bulk moderation and deletion |
+| `content-filters` | GET `?kind=keyword&page=1&search=` for paginated keywords, GET `?kind=regex` for all regexes, GET without `kind` for the full `{ keywords, regexes }` used by CSV export, POST creation by `kind`, POST deletion at `[kind]/[id]/delete`, POST CSV import at `[kind]/import` |
 | `client-users` | GET lists and details, POST creation, PATCH status, POST revoke-ban by ID and bulk deletion |
 
 Paginated APIs return `{ items, metadata: { page, pageSize, total, totalPages } }` using the shared pagination types. Pages are 1-based. Empty results have zero items and one page. CMS records expose ISO creation timestamps. Staff changes to submissions, roles and accounts record the updater and update time. Audit values are for display and traceability. Authorization uses the active session.
 
-API errors carry a localized error key and optional field errors or conflict details. Forms map field errors to their inputs. A protected 401 ends the CMS session in the UI. A 403 reports missing permission. Server permission checks apply to direct requests as well as actions initiated by the UI.
+API errors carry a localized error key and can include field errors. Forms map field errors to their inputs. A protected 401 ends the CMS session in the UI. A 403 reports missing permission. Server permission checks apply to direct requests as well as actions initiated by the UI.
 
 The app-wide error screens open a report draft addressed to `support@dearworld.space`.

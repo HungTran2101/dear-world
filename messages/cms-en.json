@@ -60,6 +60,7 @@
     "expandMenu": "Expand sidebar",
     "closeMenu": "Close menu",
     "submissions": "Submissions",
+    "contentFilters": "Content filters",
     "dashboard": "Dashboard",
     "clientUsers": "Client users"
   },
@@ -104,6 +105,7 @@
     "protected": "This system role is read-only."
   },
   "modules": {
+    "contentFilter": "Content filters",
     "account": "Accounts",
     "role": "Roles",
     "submission": "Submissions",
@@ -111,6 +113,12 @@
     "clientUser": "Client users"
   },
   "permissionNames": {
+    "contentFilter": {
+      "filterKeywordCreate": "Add keywords",
+      "filterKeywordDelete": "Delete keywords",
+      "filterRegexCreate": "Add regexes",
+      "filterRegexDelete": "Delete regexes"
+    },
     "account": {
       "resetPasswordPermission": "Reset account passwords"
     },
@@ -152,10 +160,74 @@
     "captchaRequired": "We couldn't complete the browser check. Please try signing in again.",
     "loginUnavailable": "Sign-in is temporarily unavailable. Please try again later.",
     "server": "Unable to complete the request. Please try again.",
-    "confirmPublish": "Confirm publication of non-valid submissions before continuing.",
     "noPagePermissions": "Contact your supervisor for permissions view"
   },
+  "contentFilter": {
+    "keywords": "Keywords",
+    "regexes": "Regex",
+    "addKeyword": "Add a keyword",
+    "addRegex": "Add a regex",
+    "keyword": "Word or phrase",
+    "pattern": "Regex pattern",
+    "patternHint": "Use RE2 syntax. Omit the outer slashes.",
+    "flags": "Flags",
+    "flagsHint": "Optional. Use i for case-insensitive, m for multiline, or s to let a dot match a newline.",
+    "add": "Add",
+    "keywordList": "Blocked keywords",
+    "regexList": "Blocked patterns",
+    "searchKeywords": "Search keywords",
+    "searchRegexes": "Search regexes",
+    "noKeywords": "There are no blocked keywords yet.",
+    "noRegexes": "There are no blocked patterns yet.",
+    "noResults": "No rules match your search.",
+    "deleteTitle": "Delete this rule?",
+    "deleteDescription": "This rule will stop applying to new thoughts.",
+    "deleteLabel": "Delete {rule}",
+    "csv": {
+      "template": "Download template",
+      "import": "Import CSV",
+      "export": "Export CSV",
+      "keywordTitle": "Import keywords",
+      "regexTitle": "Import regexes",
+      "keywordHint": "Use the keyword column and enter one keyword or phrase per row.",
+      "regexHint": "Enter one regex per row under pattern and flags. Leave flags blank to use none. The exported file includes matchMode to preserve how each rule works.",
+      "file": "CSV file",
+      "fileHint": "Use a UTF-8 CSV with up to 1 MiB and {maxRows, number} data rows.",
+      "added": "Added {count, plural, one {# item} other {# items}}",
+      "skippedDuplicates": "Skipped {count, plural, one {# duplicate} other {# duplicates}}",
+      "rowError": "Row {line} — {message}",
+      "errors": {
+        "fileType": "Choose a CSV file.",
+        "fileSize": "Choose a CSV file no larger than 1 MiB.",
+        "encoding": "Save the CSV file in UTF-8 and try again.",
+        "header": "The header does not match this tab. Use the template or an export from this tab.",
+        "empty": "Add at least one data row below the header.",
+        "rowLimit": "This file exceeds the data row limit for this tab.",
+        "malformed": "Check the CSV separators and quotation marks.",
+        "invalidRows": "Fix the following rows before importing.",
+        "columns": "Use the same number of columns as the header.",
+        "invalidCharacter": "Remove any null characters from this row.",
+        "matchMode": "Use text, link, or public_domain as the match mode.",
+        "fragment": "This match mode requires a named group called fragment.",
+        "host": "The public_domain mode also requires a named group called host."
+      }
+    },
+    "errors": {
+      "keywordRequired": "Enter a word or phrase.",
+      "keywordLength": "Use at most 600 characters.",
+      "patternRequired": "Enter a regex pattern.",
+      "patternLength": "Use at most 512 characters.",
+      "patternSyntax": "Enter a valid RE2 pattern.",
+      "flags": "Use each of i, m, and s at most once.",
+      "duplicate": "This rule already exists."
+    }
+  },
   "submission": {
+    "invalidContent": {
+      "title": "Content needs editing",
+      "description": "The description contains words, links, or email addresses caught by the content filter. Edit the parts below and try again.",
+      "edit": "Back to editing"
+    },
     "description": "Description",
     "coordinates": "Coordinates",
     "lat": "Latitude",

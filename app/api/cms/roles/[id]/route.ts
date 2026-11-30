@@ -1,4 +1,4 @@
-import { permissions } from "@/services/permission";
+import { normalizePermissionKeys, permissions } from "@/services/permission";
 import { prisma } from "@/lib/prisma";
 import { requireCmsSession } from "@/app/api/_handlers/auth";
 import { cmsJson, CmsHttpError, parseBody, withCmsRequest } from "@/app/api/_handlers/http";
@@ -17,7 +17,7 @@ export async function GET(
     await requireCmsSession(request.headers, permissions.ROLE_SHOW);
     const role = await prisma.cmsRole.findUnique({ where: { id } });
     if (!role) throw new CmsHttpError(404, "errors.notFound");
-    return cmsJson(role);
+    return cmsJson({ ...role, permissions: normalizePermissionKeys(role.permissions) });
   });
 }
 

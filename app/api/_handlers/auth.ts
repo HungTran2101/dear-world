@@ -5,7 +5,7 @@ import { APIError } from "better-auth/api";
 import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { username } from "better-auth/plugins";
 import { prisma } from "@/lib/prisma";
-import { checkPermission } from "@/services/permission";
+import { checkPermission, normalizePermissionKeys } from "@/services/permission";
 import { CmsHttpError } from "@/app/api/_handlers/http";
 import type { CmsUser } from "@/services/shared/types";
 
@@ -20,7 +20,7 @@ export async function getCmsIdentity(userId: string): Promise<CmsUser> {
     id: user.id,
     username: user.username ?? "",
     name: user.name,
-    scopes: [...new Set(user.roles.flatMap(({ role }) => role.permissions))],
+    scopes: normalizePermissionKeys(user.roles.flatMap(({ role }) => role.permissions)),
   };
 }
 

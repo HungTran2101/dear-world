@@ -9,10 +9,12 @@ import { fetchWeatherAtmosphere } from "@/lib/weather";
 import { z } from "zod";
 import { requireClientSession } from "@/app/api/_handlers/clientAuth";
 import { clientJson, withClientRequest } from "@/app/api/_handlers/clientHttp";
-import { saveClientThought } from "@/lib/clientAccounts";
+import { requireClientThoughtEligibility, saveClientThought } from "@/lib/clientAccounts";
 import { constants } from "../constant";
 import type { Prisma } from "@prisma/client";
 import { compressedJson } from "@/lib/compressedJson";
+import { checkThoughtContent } from "@/lib/contentFilter";
+import { INVALID_CONTENT } from "@/services/shared/content-filter";
 
 const CreateSubmissionSchema = z.object({
   // title: z.string().min(1).max(120),
@@ -119,15 +121,21 @@ export async function POST(request: NextRequest) {
   return withClientRequest(request, async () => {
     const user = await requireClientSession(request.headers);
     const data = CreateSubmissionSchema.strict().parse(await request.json());
+    // Dùng trạng thái vừa đọc từ DB, kiểm tra lại dưới khóa nếu đang bị giới hạn.
+    if (user.status !== "verified" || user.availability !== "ready") {
+      await requireClientThoughtEligibility(user.id);
+    }
+    const content = await checkThoughtContent(data.description);
     const weather =
-      user.availability === "ready" && user.status === "verified"
+      content.kind !== "invalid"
         ? await fetchWeatherAtmosphere(data.lat, data.lng)
         : { summary: null, code: null };
-    const submission = await saveClientThought(user.id, {
+    const result = await saveClientThought(user.id, {
       ...data,
       weather_summary: weather.summary,
       weather_code: weather.code,
-    });
-    return clientJson(submission, 201);
+    }, content);
+    if (result.matches) return clientJson({ code: INVALID_CONTENT, ...result.matches }, 422);
+    return clientJson(result.submission, 201);
   });
 }

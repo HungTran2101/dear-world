@@ -2,10 +2,12 @@
 
 import { RUNTIME_ERROR_STATUS, submissionHistoryKey } from "@/services/constant";
 import { useError } from "@/components/shared/ErrorProvider";
+import { ContentMatchList } from "@/components/shared/ContentMatchList";
 import { useClientSession } from "@/components/ClientSession";
 import type { SubmissionDraftControls } from "@/hooks/useSubmissionDraft";
 import thoughtBubbleImg from "@/public/assets/thought-note.webp";
 import { ApiError, type ErrorMessageKey } from "@/services/shared/errors";
+import { getInvalidContent } from "@/services/shared/content-filter";
 import { createSubmission, getSubmissionLimit } from "@/services/submissions";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSystemStore } from "@/store/systemStore";
@@ -20,6 +22,9 @@ import { useTranslations } from "next-intl";
 import React, { useEffect, useImperativeHandle, useRef, useState } from "react";
 import { useStore } from "zustand";
 import { GlassButton } from "../ui/glass-button";
+import { Dialog } from "@/components/ui/dialog";
+import { RefractiveGlass } from "@/components/ui/refractive-glass";
+import { TriangleAlert } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import SubmissionAnimation from "./SubmissionAnimation";
 import { constants } from "@/app/api/constant";
@@ -66,7 +71,7 @@ interface SubmissionDescriptionHandle {
 
 function SubmissionDescription({ draft, inputRef, readOnly, validationRef }: {
   draft: SubmissionDraftControls;
-  inputRef?: SubmissionFormProps["inputRef"];
+  inputRef: React.RefObject<HTMLTextAreaElement | null>;
   readOnly: boolean;
   validationRef: React.Ref<SubmissionDescriptionHandle>;
 }) {
@@ -74,22 +79,20 @@ function SubmissionDescription({ draft, inputRef, readOnly, validationRef }: {
   const description = useStore(draft.view, (view) => view.key === draft.key ? view.text : "");
   const [hasError, setHasError] = useState(false);
   const [isFlashing, setIsFlashing] = useState(false);
-  const localRef = useRef<HTMLTextAreaElement>(null);
-  const descriptionRef = inputRef ?? localRef;
   const flashFrame = useRef<number | null>(null);
 
   useImperativeHandle(validationRef, () => ({
     showRequiredError() {
       setHasError(true);
       setIsFlashing(false);
-      descriptionRef.current?.focus();
+      inputRef.current?.focus();
       if (flashFrame.current !== null) window.cancelAnimationFrame(flashFrame.current);
       flashFrame.current = window.requestAnimationFrame(() => {
         flashFrame.current = null;
         setIsFlashing(true);
       });
     },
-  }), [descriptionRef]);
+  }), [inputRef]);
 
   useEffect(() => () => {
     if (flashFrame.current !== null) window.cancelAnimationFrame(flashFrame.current);
@@ -103,7 +106,7 @@ function SubmissionDescription({ draft, inputRef, readOnly, validationRef }: {
         onAnimationEnd={() => setIsFlashing(false)}
       >
         <textarea
-          ref={descriptionRef}
+          ref={inputRef}
           className="submissionForm-textarea"
           value={description}
           onChange={(event) => {
@@ -151,7 +154,13 @@ export default function SubmissionForm({
   } | null>(null);
   const [isWaiting, setIsWaiting] = useState(false);
   const [isTooltipOpen, setIsTooltipOpen] = useState(false);
+  const [invalidContent, setInvalidContent] = useState<{ open: boolean; matches: string[] }>({
+    open: false,
+    matches: [],
+  });
   const validationRef = useRef<SubmissionDescriptionHandle>(null);
+  const localInputRef = useRef<HTMLTextAreaElement>(null);
+  const descriptionRef = inputRef ?? localInputRef;
   const suffixRef = useRef<HTMLSpanElement>(null);
   const activeRunRef = useRef<SubmissionRun | null>(null);
   const setSidebarOpen = useSystemStore((state) => state.setSidebarOpen);
@@ -238,7 +247,7 @@ export default function SubmissionForm({
       });
     },
     onSuccess: async (submission, { run }) => {
-      run.submissionId = submission.id;
+      run.submissionId = submission.status === "unpublished" ? null : submission.id;
       run.saved = true;
       // Xóa đúng bản đã lưu ngay cả khi bước tải lại marker bị hủy hoặc thất bại.
       run.clearDraft();
@@ -257,14 +266,21 @@ export default function SubmissionForm({
       await revealMarkers();
       setFlight(null);
       setIsWaiting(false);
-      await run.map.zoomToPin(signal);
-      await run.map.waitForMarkerAnimations(signal);
+      if (run.submissionId) {
+        await run.map.zoomToPin(signal);
+        await run.map.waitForMarkerAnimations(signal);
+      }
       run.stage = "complete";
       onSuccess?.();
     },
     onError: (error, { run }) => {
       const accountError = error instanceof ApiError && [401, 403, 429].includes(error.status);
       if (!run.controller.signal.aborted && !accountError) {
+        const matches = run.stage === "create" ? getInvalidContent(error) : null;
+        if (matches) {
+          setInvalidContent({ open: true, matches });
+          return;
+        }
         showError(error, {
           messageKey: submissionErrorKey(error, run.stage),
         });
@@ -273,6 +289,7 @@ export default function SubmissionForm({
     onSettled: (_data, error, { run }) => {
       finishRun(run);
       if (run.controller.signal.aborted) return;
+      if (run.stage === "create" && getInvalidContent(error)) return;
       const limit = getSubmissionLimit(error);
       if (limit && run.stage === "create") {
         // Đổi sidebar sau khi trả lại ghim và mở khóa bản đồ, rồi xác nhận lại phiên.
@@ -336,7 +353,7 @@ export default function SubmissionForm({
       onSubmit={handleSubmit}
       aria-busy={isSubmitting}
     >
-      <SubmissionDescription draft={draft} inputRef={inputRef} readOnly={isSubmitting} validationRef={validationRef} />
+      <SubmissionDescription draft={draft} inputRef={descriptionRef} readOnly={isSubmitting} validationRef={validationRef} />
       <Tooltip
         open={canShowLocationTooltip && isTooltipOpen}
         onOpenChange={(open) => setIsTooltipOpen(canShowLocationTooltip && open)}
@@ -380,6 +397,34 @@ export default function SubmissionForm({
           waiting={isWaiting}
         />
       )}
+      <Dialog.Root
+        open={invalidContent.open}
+        onOpenChange={(open) => setInvalidContent((current) => ({ ...current, open }))}
+      >
+        <Dialog.Portal>
+          <Dialog.Overlay className="errorModal-overlay" />
+          <RefractiveGlass brightness={1.1}>
+            <Dialog.Content
+              className="errorModal-content max-h-[calc(100dvh-2rem)] overflow-y-auto"
+              onCloseAutoFocus={(event) => {
+                if (!descriptionRef.current) return;
+                event.preventDefault();
+                descriptionRef.current.focus();
+              }}
+            >
+              <TriangleAlert className="errorModal-icon" size={32} aria-hidden="true" />
+              <Dialog.Title className="errorModal-title">{t("invalidContent.title")}</Dialog.Title>
+              <Dialog.Description className="errorModal-description">
+                {t("invalidContent.description")}
+              </Dialog.Description>
+              <ContentMatchList matches={invalidContent.matches} className="justify-center" />
+              <Dialog.Close asChild>
+                <GlassButton primaryColor="blue" type="button">{t("invalidContent.edit")}</GlassButton>
+              </Dialog.Close>
+            </Dialog.Content>
+          </RefractiveGlass>
+        </Dialog.Portal>
+      </Dialog.Root>
     </form>
   );
 }

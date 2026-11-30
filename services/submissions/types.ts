@@ -21,6 +21,10 @@ export interface CreateSubmissionPayload {
   lng: number;
 }
 
+export interface CreateSubmissionResponse extends Submission {
+  status: SubmissionStatus;
+}
+
 export interface SubmissionHistoryItem extends Submission {
   status: SubmissionStatus;
   created_at: string;

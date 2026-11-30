@@ -14,7 +14,7 @@ const PAGE_STEP = 1;
 export interface PaginationProps {
   pagination: PaginationMetadata;
   onChangePage: (page: number) => void;
-  onChangePageSize: (pageSize: number) => void;
+  onChangePageSize?: (pageSize: number) => void;
   disabled?: boolean;
   pageSizes?: readonly number[];
   className?: string;
@@ -65,21 +65,23 @@ export const Pagination = memo(function Pagination({
           ›
         </Button>
       </div>
-      <label className="cms-pageSize" htmlFor={`${id}-size`}>
-        {t("common.pageSize")}
-        <Select
-          allowClear={false}
-          popupClassName="cms-popup"
-          id={`${id}-size`}
-          disabled={disabled}
-          value={String(pagination.pageSize)}
-          onValueChange={(value) => onChangePageSize(Number(value))}
-          options={pageSizes.map((size) => ({
-            value: String(size),
-            label: String(size),
-          }))}
-        />
-      </label>
+      {onChangePageSize && (
+        <label className="cms-pageSize" htmlFor={`${id}-size`}>
+          {t("common.pageSize")}
+          <Select
+            allowClear={false}
+            popupClassName="cms-popup"
+            id={`${id}-size`}
+            disabled={disabled}
+            value={String(pagination.pageSize)}
+            onValueChange={(value) => onChangePageSize(Number(value))}
+            options={pageSizes.map((size) => ({
+              value: String(size),
+              label: String(size),
+            }))}
+          />
+        </label>
+      )}
     </nav>
   );
 });

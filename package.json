@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "test:client-email": "node --conditions=react-server --import tsx --test tests/client-email.test.ts",
+    "test:content-filter": "node --conditions=react-server --import tsx --test tests/content-filter.test.ts",
     "dev": "node scripts/dev.mjs",
     "build": "next build",
     "start": "next start",
@@ -26,6 +27,7 @@
     "better-auth": "^1.7.15",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "csv-parse": "7.0.3",
     "framer-motion": "^12.35.2",
     "gsap": "^3.14.2",
     "lucide-react": "^0.577.0",
@@ -34,6 +36,7 @@
     "next-intl": "^4.8.3",
     "pg": "^8.20.0",
     "radix-ui": "^1.4.3",
+    "re2js": "2.10.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-hook-form": "^7.91.0",
@@ -43,6 +46,7 @@
     "shadcn": "^4.4.0",
     "svix": "^2.10.0",
     "tailwind-merge": "^3.5.0",
+    "tldts": "7.0.25",
     "yup": "^1.7.1",
     "zod": "^4.3.6",
     "zustand": "^5.0.11"

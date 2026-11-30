@@ -60,8 +60,9 @@
     "expandMenu": "Mở rộng thanh điều hướng",
     "closeMenu": "Đóng menu",
     "submissions": "Khoảnh khắc",
+    "contentFilters": "Bộ lọc nội dung",
     "dashboard": "Dashboard",
-    "clientUsers": "Người dùng bản đồ"
+    "clientUsers": "Users"
   },
   "login": {
     "title": "Đăng nhập",
@@ -104,13 +105,20 @@
     "protected": "Vai trò hệ thống này chỉ được xem."
   },
   "modules": {
+    "contentFilter": "Bộ lọc nội dung",
     "account": "Tài khoản",
     "role": "Vai trò",
     "submission": "Khoảnh khắc",
     "dashboard": "Dashboard",
-    "clientUser": "Người dùng bản đồ"
+    "clientUser": "Users"
   },
   "permissionNames": {
+    "contentFilter": {
+      "filterKeywordCreate": "Thêm từ khóa",
+      "filterKeywordDelete": "Xóa từ khóa",
+      "filterRegexCreate": "Thêm regex",
+      "filterRegexDelete": "Xóa regex"
+    },
     "account": {
       "resetPasswordPermission": "Đặt lại mật khẩu tài khoản"
     },
@@ -119,8 +127,8 @@
       "updateSubmissionValidity": "Đổi độ hợp lệ"
     },
     "clientUser": {
-      "changeStatus": "Đổi trạng thái người dùng bản đồ",
-      "revokeBan": "Thu hồi lệnh cấm người dùng bản đồ"
+      "changeStatus": "Đổi trạng thái user",
+      "revokeBan": "Thu hồi lệnh cấm user"
     }
   },
   "validation": {
@@ -152,10 +160,74 @@
     "captchaRequired": "Chưa thể hoàn tất kiểm tra trình duyệt. Vui lòng thử đăng nhập lại.",
     "loginUnavailable": "Tạm thời chưa thể đăng nhập. Vui lòng thử lại sau.",
     "server": "Không thể hoàn tất yêu cầu. Vui lòng thử lại.",
-    "confirmPublish": "Vui lòng xác nhận hiển thị các bài chưa hợp lệ.",
     "noPagePermissions": "Liên hệ người phụ trách để được cấp quyền xem"
   },
+  "contentFilter": {
+    "keywords": "Từ khóa",
+    "regexes": "Regex",
+    "addKeyword": "Thêm từ khóa",
+    "addRegex": "Thêm regex",
+    "keyword": "Từ hoặc cụm từ",
+    "pattern": "Biểu thức chính quy",
+    "patternHint": "Cú pháp RE2, bỏ dấu / bao ngoài.",
+    "flags": "Cờ regex",
+    "flagsHint": "Tùy chọn. Dùng i để bỏ qua hoa thường, m cho nhiều dòng hoặc s để dấu chấm khớp ký tự xuống dòng.",
+    "add": "Thêm",
+    "keywordList": "Từ khóa cấm",
+    "regexList": "Regex đang áp dụng",
+    "searchKeywords": "Tìm từ khóa",
+    "searchRegexes": "Tìm regex",
+    "noKeywords": "Chưa có từ khóa cấm.",
+    "noRegexes": "Chưa có regex nào.",
+    "noResults": "Không tìm thấy quy tắc phù hợp.",
+    "deleteTitle": "Xóa quy tắc này?",
+    "deleteDescription": "Quy tắc này sẽ ngừng áp dụng cho tâm tư gửi sau đó.",
+    "deleteLabel": "Xóa {rule}",
+    "csv": {
+      "template": "Tải file mẫu",
+      "import": "Import CSV",
+      "export": "Export CSV",
+      "keywordTitle": "Import từ khóa",
+      "regexTitle": "Import regex",
+      "keywordHint": "Dùng cột keyword và nhập một từ hoặc cụm từ trên mỗi hàng.",
+      "regexHint": "Nhập một regex trên mỗi hàng với hai cột pattern và flags. Để trống flags nếu không dùng cờ. File export có thêm matchMode để giữ cách xử lý của từng quy tắc.",
+      "file": "File CSV",
+      "fileHint": "Dùng CSV UTF-8 tối đa 1 MiB và {maxRows, number} hàng dữ liệu.",
+      "added": "Đã thêm {count, number} mục",
+      "skippedDuplicates": "Bỏ qua {count, number} mục trùng",
+      "rowError": "Dòng {line} — {message}",
+      "errors": {
+        "fileType": "Chọn một file CSV.",
+        "fileSize": "Chọn file CSV không quá 1 MiB.",
+        "encoding": "Lưu file CSV bằng mã hóa UTF-8 rồi thử lại.",
+        "header": "Tiêu đề cột chưa đúng. Hãy dùng file mẫu hoặc file export của tab này.",
+        "empty": "Thêm ít nhất một hàng dữ liệu bên dưới tiêu đề.",
+        "rowLimit": "File vượt quá số hàng dữ liệu cho phép ở tab này.",
+        "malformed": "Kiểm tra dấu phân cách cột và dấu ngoặc kép.",
+        "invalidRows": "Sửa các dòng dưới đây trước khi import.",
+        "columns": "Số cột của dòng phải khớp với tiêu đề.",
+        "invalidCharacter": "Xóa ký tự null trong dòng này.",
+        "matchMode": "Dùng chế độ text, link hoặc public_domain.",
+        "fragment": "Chế độ này cần một nhóm có tên fragment.",
+        "host": "Chế độ public_domain cần thêm một nhóm có tên host."
+      }
+    },
+    "errors": {
+      "keywordRequired": "Nhập một từ hoặc cụm từ.",
+      "keywordLength": "Nhập tối đa 600 ký tự.",
+      "patternRequired": "Nhập một biểu thức chính quy.",
+      "patternLength": "Nhập tối đa 512 ký tự.",
+      "patternSyntax": "Nhập biểu thức hợp lệ theo cú pháp RE2.",
+      "flags": "Chỉ dùng i, m và s, mỗi cờ tối đa một lần.",
+      "duplicate": "Quy tắc này đã tồn tại."
+    }
+  },
   "submission": {
+    "invalidContent": {
+      "title": "Nội dung cần chỉnh sửa",
+      "description": "Mô tả chứa từ ngữ, đường dẫn hoặc địa chỉ email bị bộ lọc chặn. Hãy sửa những chỗ dưới đây rồi thử lại.",
+      "edit": "Quay lại chỉnh sửa"
+    },
     "description": "Nội dung",
     "coordinates": "Tọa độ",
     "lat": "Vĩ độ",
@@ -233,8 +305,8 @@
     "suspendedUntil": "Đình chỉ đến",
     "suspensionCount": "Số lần đình chỉ",
     "system": "Hệ thống",
-    "createTitle": "Tạo người dùng bản đồ",
-    "detailTitle": "Chi tiết người dùng bản đồ",
+    "createTitle": "Tạo user",
+    "detailTitle": "Chi tiết user",
     "changeStatus": "Đổi trạng thái tài khoản",
     "confirmStatus": "Áp dụng hạn chế này? Lần đình chỉ thứ ba sẽ chuyển thành cấm.",
     "revokeBan": "Thu hồi lệnh cấm",
@@ -254,7 +326,7 @@
     "recentRejectedAttempts": "Số lần gửi bị từ chối gần đây",
     "errors": {
       "emailExists": "Email này đã có tài khoản.",
-      "notFound": "Không tìm thấy người dùng bản đồ.",
+      "notFound": "Không tìm thấy user.",
       "statusConflict": "Trạng thái tài khoản đã thay đổi. Tài khoản bị cấm chỉ có thể khôi phục bằng thao tác thu hồi lệnh cấm.",
       "verificationPermanent": "Không thể gỡ xác minh email.",
       "unauthorized": "Tài khoản chưa xác minh này đã hết hạn.",
