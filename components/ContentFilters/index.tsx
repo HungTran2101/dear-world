@@ -2,10 +2,11 @@
 
 import { Tabs } from "@base-ui/react/tabs";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useId, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { CmsPageContent } from "@/components/shared/CmsPageContent";
 import { applyFormError, ErrorNotice, useCmsText } from "@/components/shared/Forms";
@@ -35,13 +36,15 @@ import type {
 } from "@/services/cms/content-filters/types";
 import { contentFilterActions } from "@/services/permission";
 import { contentFilterKeywordSchema, contentFilterRegexSchema } from "@/services/schemas";
-import { normalizeKeyword } from "@/services/shared/content-filter";
 import type { CmsPageProps, CrudListParams } from "@/services/shared/types";
 import { ContentFilterCsvActions } from "./ContentFilterCsvActions";
 
 const filterQueryKey = (kind: ContentFilterKind) => ["cms", "content-filters", kind] as const;
 const keywordServices = {
   listService: (params: CrudListParams, signal?: AbortSignal) => getContentFilterKeywords(params, { signal }),
+};
+const regexServices = {
+  listService: (params: CrudListParams, signal?: AbortSignal) => getContentFilterRegexes(params, { signal }),
 };
 const card = "min-w-0 rounded-lg border border-border bg-card p-4 sm:p-5";
 const formCard = "min-w-0 rounded-lg border border-border bg-card p-3";
@@ -158,49 +161,36 @@ function RegexForm() {
 
 function FilterPanel({
   kind,
-  rules,
+  active,
   permission,
   list,
-  keywordList,
 }: {
   kind: ContentFilterKind;
-  rules: (ContentFilterKeyword | ContentFilterRegex)[];
+  active: boolean;
   permission: CmsPageProps["permission"];
-  list: { isPending: boolean; isFetching: boolean; error: Error | null; refetch: () => unknown };
-  keywordList?: Pick<ReturnType<typeof useCRUDPage<ContentFilterKeyword>>, "search" | "currentPage" | "list" | "onSearch" | "onChangePage">;
+  list: Pick<ReturnType<typeof useCRUDPage<ContentFilterKeyword | ContentFilterRegex>>,
+    "search" | "currentPage" | "list" | "onSearch" | "onChangePage" | "loading" | "fetching" | "error" | "refetch">;
 }) {
   const t = useTranslations();
   const id = useId();
   const searchRef = useRef<HTMLInputElement>(null);
   const searchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const [regexSearch, setRegexSearch] = useState("");
   const [modal, contextHolder] = useModal();
   const client = useQueryClient();
   const canCreate = permission.custom.includes(contentFilterActions[kind].create);
   const canDelete = permission.custom.includes(contentFilterActions[kind].delete);
   const isKeyword = kind === "keyword";
-  const keywordSearch = keywordList?.search;
-  const currentPage = keywordList?.currentPage;
-  const searchText = normalizeKeyword(keywordSearch ?? regexSearch);
-  const pagination = keywordList?.list?.metadata;
-  const visible = rules.flatMap((rule) => {
-    if ("keyword" in rule) return [{ id: rule.id, label: rule.keyword }];
-    const label = `/${rule.pattern}/${rule.flags}`;
-    return normalizeKeyword(label).includes(searchText) ? [{ id: rule.id, label }] : [];
-  });
+  const { search, currentPage, onSearch } = list;
+  const rules = list.list?.items ?? [];
+  const pagination = list.list?.metadata;
 
   useEffect(() => {
-    // Khôi phục nội dung ô tìm kiếm khi đổi trang hoặc quay lại bằng lịch sử trình duyệt.
-    if (keywordSearch !== undefined && searchRef.current) searchRef.current.value = keywordSearch;
+    // Khôi phục tìm kiếm trên URL và hủy lượt gõ còn chờ khi người dùng rời tab.
+    if (searchRef.current) searchRef.current.value = search;
     return () => clearTimeout(searchTimer.current);
-  }, [keywordSearch, currentPage]);
+  }, [active, search, currentPage]);
 
   function changeSearch(value: string) {
-    if (!keywordList) {
-      setRegexSearch(value);
-      return;
-    }
-    const { search, onSearch } = keywordList;
     clearTimeout(searchTimer.current);
     if (value.trim() !== search) searchTimer.current = setTimeout(() => onSearch(value), 350);
   }
@@ -245,55 +235,57 @@ function FilterPanel({
                 ref={searchRef}
                 type="search"
                 className="ps-9"
-                value={isKeyword ? undefined : regexSearch}
-                defaultValue={keywordSearch}
+                defaultValue={search}
                 aria-label={t(isKeyword ? "contentFilter.searchKeywords" : "contentFilter.searchRegexes")}
                 placeholder={t(isKeyword ? "contentFilter.searchKeywords" : "contentFilter.searchRegexes")}
                 onChange={(event) => changeSearch(event.target.value)}
               />
             </div>
           </div>
-          {list.error && <ErrorNotice error={list.error} onRetry={() => void list.refetch()} retryLoading={list.isFetching} />}
-          {list.isPending ? (
+          {list.error && <ErrorNotice error={list.error} onRetry={() => void list.refetch()} retryLoading={list.fetching} />}
+          {list.loading ? (
             <p role="status" aria-label={t("common.loading")}><LoadingDots /></p>
-          ) : visible.length ? (
+          ) : rules.length ? (
             <ul className={isKeyword ? "flex flex-wrap gap-2" : "flex flex-col items-start gap-2"}>
-              {visible.map((rule) => (
-                <li key={rule.id} className="inline-flex max-w-full min-w-0 items-center gap-2 rounded-md border border-border bg-muted pl-2.5 pr-1 py-1 text-sm">
-                  {isKeyword
-                    ? <span className="wrap-anywhere">{rule.label}</span>
-                    : <code className="font-mono text-xs wrap-anywhere whitespace-pre-wrap">{rule.label}</code>}
-                  {canDelete && (
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          size="icon-xs"
-                          variant="default"
-                          className="bg-transparent hover:bg-background hover:text-destructive"
-                          type="button"
-                          aria-label={t("contentFilter.deleteLabel", { rule: rule.label })}
-                          onClick={(event) => confirmDelete(rule, event.currentTarget)}
-                        >
-                          <X aria-hidden="true" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>{t("common.delete")}</TooltipContent>
-                    </Tooltip>
-                  )}
-                </li>
-              ))}
+              {rules.map((rule) => {
+                const label = "keyword" in rule ? rule.keyword : `/${rule.pattern}/${rule.flags}`;
+                return (
+                  <li key={rule.id} className="inline-flex max-w-full min-w-0 items-center gap-2 rounded-md border border-border bg-muted pl-2.5 pr-1 py-1 text-sm">
+                    {isKeyword
+                      ? <span className="wrap-anywhere">{label}</span>
+                      : <code className="font-mono text-xs wrap-anywhere whitespace-pre-wrap">{label}</code>}
+                    {canDelete && (
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            size="icon-xs"
+                            variant="default"
+                            className="bg-transparent hover:bg-background hover:text-destructive"
+                            type="button"
+                            aria-label={t("contentFilter.deleteLabel", { rule: label })}
+                            onClick={(event) => confirmDelete({ id: rule.id, label }, event.currentTarget)}
+                          >
+                            <X aria-hidden="true" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>{t("common.delete")}</TooltipContent>
+                      </Tooltip>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           ) : !list.error && (
             <p role="status" className="text-sm text-muted-foreground">
-              {t(searchText ? "contentFilter.noResults" : isKeyword ? "contentFilter.noKeywords" : "contentFilter.noRegexes")}
+              {t(search ? "contentFilter.noResults" : isKeyword ? "contentFilter.noKeywords" : "contentFilter.noRegexes")}
             </p>
           )}
-          {keywordList && pagination && (
+          {pagination && (
             <Pagination
               className="mt-4"
               pagination={pagination}
-              disabled={list.isFetching}
-              onChangePage={keywordList.onChangePage}
+              disabled={list.fetching}
+              onChangePage={list.onChangePage}
             />
           )}
         </section>
@@ -306,11 +298,16 @@ function FilterPanel({
 export function ContentFilters({ permission }: CmsPageProps) {
   const t = useTranslations();
   const client = useQueryClient();
-  const [activeTab, setActiveTab] = useState<ContentFilterKind>("keyword");
-  const keywords = useCRUDPage({ queryKey: filterQueryKey("keyword"), services: keywordServices });
-  const regexes = useQuery({
+  const activeTab = useSearchParams().get("tab") === "regex" ? "regex" : "keyword";
+  const keywords = useCRUDPage({
+    queryKey: filterQueryKey("keyword"),
+    services: keywordServices,
+    enabled: activeTab === "keyword",
+  });
+  const regexes = useCRUDPage({
     queryKey: filterQueryKey("regex"),
-    queryFn: ({ signal }) => getContentFilterRegexes({ signal }),
+    services: regexServices,
+    queryScope: "regex",
     enabled: activeTab === "regex",
   });
   return (
@@ -331,7 +328,11 @@ export function ContentFilters({ permission }: CmsPageProps) {
         <Tabs.Root
           value={activeTab}
           onValueChange={(value) => {
-            if (value === "keyword" || value === "regex") setActiveTab(value);
+            if (value === activeTab || (value !== "keyword" && value !== "regex")) return;
+            const url = new URL(window.location.href);
+            if (value === "regex") url.searchParams.set("tab", value);
+            else url.searchParams.delete("tab");
+            window.history.pushState(null, "", url);
           }}
         >
           <Tabs.List aria-label={t("nav.contentFilters")} className="mb-4 flex gap-3 border-b border-border">
@@ -340,12 +341,11 @@ export function ContentFilters({ permission }: CmsPageProps) {
           </Tabs.List>
           <FilterPanel
             kind="keyword"
-            rules={keywords.list?.items ?? []}
+            active={activeTab === "keyword"}
             permission={permission}
-            list={{ isPending: keywords.loading, isFetching: keywords.fetching, error: keywords.error, refetch: keywords.refetch }}
-            keywordList={keywords}
+            list={keywords}
           />
-          <FilterPanel kind="regex" rules={regexes.data ?? []} permission={permission} list={regexes} />
+          <FilterPanel kind="regex" active={activeTab === "regex"} permission={permission} list={regexes} />
         </Tabs.Root>
       </CmsPageContent>
     </>

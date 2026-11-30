@@ -1,6 +1,6 @@
 import { requireCmsSession } from "@/app/api/_handlers/auth";
 import { cmsJson, CmsHttpError, withCmsRequest } from "@/app/api/_handlers/http";
-import { advanceContentFilterVersion } from "@/lib/contentFilter";
+import { invalidateContentFilterCache } from "@/lib/contentFilter";
 import { ContentFilterCsvError, parseContentFilterCsv, readContentFilterCsv } from "@/lib/contentFilterCsv";
 import { prisma } from "@/lib/prisma";
 import type { ContentFilterImportErrorBody, ContentFilterImportResult } from "@/services/cms/content-filters/types";
@@ -20,13 +20,10 @@ export async function POST(
 
     try {
       const batch = parseContentFilterCsv(kind, await readContentFilterCsv(request));
-      const { count } = await prisma.$transaction(async (tx) => {
-        // Giữ thứ tự khóa phiên bản trước khi ghi, giống thao tác thêm và xóa từng quy tắc.
-        await advanceContentFilterVersion(tx);
-        return batch.kind === "keyword"
-          ? tx.contentFilterKeyword.createMany({ data: batch.data, skipDuplicates: true })
-          : tx.contentFilterRegex.createMany({ data: batch.data, skipDuplicates: true });
-      });
+      const { count } = await prisma.$transaction((tx) => batch.kind === "keyword"
+        ? tx.contentFilterKeyword.createMany({ data: batch.data, skipDuplicates: true })
+        : tx.contentFilterRegex.createMany({ data: batch.data, skipDuplicates: true }));
+      if (count > 0) invalidateContentFilterCache();
       return cmsJson({
         added: count,
         skippedDuplicates: batch.data.length - count,

@@ -1,6 +1,6 @@
 import { requireCmsSession } from "@/app/api/_handlers/auth";
 import { cmsJson, CmsHttpError, withCmsRequest } from "@/app/api/_handlers/http";
-import { advanceContentFilterVersion } from "@/lib/contentFilter";
+import { invalidateContentFilterCache } from "@/lib/contentFilter";
 import { prisma } from "@/lib/prisma";
 import { checkPermission, contentFilterActions } from "@/services/permission";
 
@@ -17,11 +17,9 @@ export async function POST(
     if (kind !== "keyword" && kind !== "regex") throw new CmsHttpError(404, "errors.notFound");
     if (!checkPermission(actor.scopes, contentFilterActions[kind].delete))
       throw new CmsHttpError(403, "errors.forbidden");
-    await prisma.$transaction(async (tx) => {
-      await advanceContentFilterVersion(tx);
-      if (kind === "keyword") await tx.contentFilterKeyword.delete({ where: { id } });
-      else await tx.contentFilterRegex.delete({ where: { id } });
-    });
+    if (kind === "keyword") await prisma.contentFilterKeyword.delete({ where: { id } });
+    else await prisma.contentFilterRegex.delete({ where: { id } });
+    invalidateContentFilterCache();
     return cmsJson({ ok: true });
   });
 }

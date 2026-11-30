@@ -18,14 +18,6 @@ model ContentFilterRegex {
   @@map("content_filter_regexes")
 }
 
-model ContentFilterRevision {
-  id      Int     @id
-  version BigInt  @default(0)
-  seeded  Boolean @default(false)
-
-  @@map("content_filter_revisions")
-}
-
 enum ContentFilterRegexMatch {
   text
   link

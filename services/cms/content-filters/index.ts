@@ -25,8 +25,12 @@ export function getContentFilterKeywords(
   return cmsRequest<PaginatedResponse<ContentFilterKeyword>>(`/content-filters?${query}`, options);
 }
 
-export function getContentFilterRegexes(options?: ApiRequestOptions) {
-  return cmsRequest<ContentFilterRegex[]>("/content-filters?kind=regex", options);
+export function getContentFilterRegexes(
+  { page, search }: Pick<CrudListParams, "page" | "search">,
+  options?: ApiRequestOptions,
+) {
+  const query = new URLSearchParams({ kind: "regex", page: String(page), search });
+  return cmsRequest<PaginatedResponse<ContentFilterRegex>>(`/content-filters?${query}`, options);
 }
 
 export function createContentFilterKeyword(values: ContentFilterKeywordValues, options?: ApiRequestOptions) {

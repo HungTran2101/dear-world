@@ -1,20 +1,64 @@
 import "server-only";
 import { domainToASCII } from "node:url";
-import { RE2JS } from "re2js";
+import { RE2JS, RE2Set } from "re2js";
 import { parse } from "tldts";
 import type { ContentFilterRegexMatch } from "@prisma/client";
-import { normalizeKeyword, type ContentMatches } from "@/services/shared/content-filter";
+import type { KeywordMatcher } from "@/lib/contentFilterKeywords";
+import type { ContentMatches } from "@/services/shared/content-filter";
 
-export const contentFilterRevisionId = 1;
+type RegexRule = { pattern: string; flags: string; matchMode: ContentFilterRegexMatch };
+type CompiledRule = Omit<RegexRule, "flags"> & { order: number; regex: RE2JS };
+type RegexGroup = { rules: CompiledRule[]; candidates?: RE2Set };
 
-type KeywordRule = { keyword: string; normalized: string };
-type CompiledRule = { regex: RE2JS; matchMode: ContentFilterRegexMatch };
+function regexFlags(flags: string) {
+  return (flags.includes("i") ? RE2JS.CASE_INSENSITIVE : 0) |
+    (flags.includes("m") ? RE2JS.MULTILINE : 0) |
+    (flags.includes("s") ? RE2JS.DOTALL : 0);
+}
 
 export function compileContentRegex(pattern: string, flags: string) {
-  return RE2JS.compile(pattern,
-    (flags.includes("i") ? RE2JS.CASE_INSENSITIVE : 0) |
-    (flags.includes("m") ? RE2JS.MULTILINE : 0) |
-    (flags.includes("s") ? RE2JS.DOTALL : 0));
+  return RE2JS.compile(pattern, regexFlags(flags));
+}
+
+export function compileContentRegexes(rules: readonly RegexRule[]): RegexGroup[] {
+  const groups = new Map<number, CompiledRule[]>();
+  rules.forEach(({ pattern, flags, matchMode }, order) => {
+    const mask = regexFlags(flags);
+    const rule = { pattern, matchMode, order, regex: RE2JS.compile(pattern, mask) };
+    const group = groups.get(mask);
+    if (group) group.push(rule);
+    else groups.set(mask, [rule]);
+  });
+
+  return Array.from(groups, ([mask, rules]) => {
+    if (rules.length < 2) return { rules };
+    try {
+      const candidates = new RE2Set(RE2Set.UNANCHORED, mask);
+      for (const { pattern } of rules) candidates.add(pattern);
+      candidates.compile();
+      return { rules, candidates };
+    } catch {
+      // Nếu bộ máy gộp không biên dịch được, vẫn giữ các regex riêng đã biên dịch.
+      return { rules };
+    }
+  });
+}
+
+function selectRegexRules(description: string, groups: RegexGroup[]) {
+  const selected: CompiledRule[] = [];
+  for (const group of groups) {
+    if (group.candidates) {
+      try {
+        for (const index of group.candidates.match(description)) selected.push(group.rules[index]);
+        continue;
+      } catch {
+        // Dùng regex riêng cho nhóm này đến khi nạp lại bộ lọc.
+        group.candidates = undefined;
+      }
+    }
+    for (const rule of group.rules) selected.push(rule);
+  }
+  return selected.sort((a, b) => a.order - b.order);
 }
 
 function isPublicDomain(hostname: string) {
@@ -30,16 +74,13 @@ function isPublicDomain(hostname: string) {
 
 export function matchContent(
   description: string,
-  keywords: KeywordRule[],
-  rules: CompiledRule[],
+  matchKeywords: KeywordMatcher,
+  regexGroups: RegexGroup[],
 ): ContentMatches {
-  const normalized = normalizeKeyword(description);
-  const matchedKeywords = keywords
-    .filter(({ normalized: keyword }) => normalized.includes(keyword))
-    .map(({ keyword }) => keyword);
+  const matchedKeywords = matchKeywords(description);
 
   const fragments: { text: string; start: number; end: number }[] = [];
-  for (const { regex, matchMode } of rules) {
+  for (const { regex, matchMode } of selectRegexRules(description, regexGroups)) {
     for (const result of regex.matchAll(description)) {
       if (!result[0] || result.index === undefined) continue;
       if (matchMode === "public_domain" &&

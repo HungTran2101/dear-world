@@ -12,7 +12,9 @@ const NO_FILTERS: readonly string[] = [];
 export function useCRUDPage<T>({
   queryKey,
   services,
-  filterKeys = NO_FILTERS
+  filterKeys = NO_FILTERS,
+  queryScope = "",
+  enabled = true,
 }: {
   queryKey: QueryKey;
   services: {
@@ -20,34 +22,34 @@ export function useCRUDPage<T>({
     deleteService?: (ids: string[]) => Promise<unknown>;
   };
   filterKeys?: readonly string[];
+  queryScope?: string;
+  enabled?: boolean;
 }) {
   const searchParams = useSearchParams();
   const userId = useCmsStore(state => state.user?.id);
   const queryClient = useQueryClient();
   const queryString = searchParams.toString();
-  const params = useMemo(() => readCrudQuery(new URLSearchParams(queryString), filterKeys), [queryString, filterKeys]);
+  const params = useMemo(() => readCrudQuery(new URLSearchParams(queryString), filterKeys, queryScope), [queryString, filterKeys, queryScope]);
   const scopedKey = [...queryKey, userId];
+  const canFetch = enabled && Boolean(userId);
   const query = useQuery({
     queryKey: [...scopedKey, params],
     queryFn: ({
       signal
     }) => services.listService(params, signal),
-    enabled: Boolean(userId)
+    enabled: canFetch
   });
   const changeQuery = useCallback((patch: Record<string, string | number>, replace = false) => {
     // Đọc URL mới nhất ngay lúc cập nhật để các thao tác liên tiếp không ghi đè nhau.
-    const next = patchCrudQuery(new URLSearchParams(window.location.search), patch).toString();
+    const next = patchCrudQuery(new URLSearchParams(window.location.search), patch, queryScope).toString();
     const url = `${window.location.pathname}${next ? `?${next}` : ""}${window.location.hash}`;
     window.history[replace ? "replaceState" : "pushState"](null, "", url);
-  }, []);
+  }, [queryScope]);
   useEffect(() => {
-    if (query.data && query.data.metadata.page !== params.page && !query.isFetching) {
-      const next = patchCrudQuery(new URLSearchParams(window.location.search), {
-        page: query.data.metadata.page
-      });
-      window.history.replaceState(null, "", `${window.location.pathname}${next.size ? `?${next}` : ""}`);
+    if (canFetch && query.data && query.data.metadata.page !== params.page && !query.isFetching) {
+      changeQuery({ page: query.data.metadata.page }, true);
     }
-  }, [query.data, query.isFetching, params.page]);
+  }, [canFetch, changeQuery, query.data, query.isFetching, params.page]);
   const deletion = useMutation({
     mutationFn: (ids: string[]) => {
       if (!services.deleteService) throw new Error("Deletion is unavailable for this list");

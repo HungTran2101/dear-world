@@ -259,11 +259,12 @@ export default function SubmissionForm({
       signal.throwIfAborted();
       setSidebarOpen(false);
       run.stage = "refresh";
-      const revealMarkers = await run.map.prepareMarkerRefresh(signal);
+      // Thought chưa công bố chỉ xuất hiện trong lịch sử, không có marker để tải lại.
+      const revealMarkers = run.submissionId ? await run.map.prepareMarkerRefresh(signal) : undefined;
       run.refreshReady = true;
       await run.animationDone;
       signal.throwIfAborted();
-      await revealMarkers();
+      if (revealMarkers) await revealMarkers();
       setFlight(null);
       setIsWaiting(false);
       if (run.submissionId) {
