@@ -5,6 +5,7 @@
   "scripts": {
     "test:client-email": "node --conditions=react-server --import tsx --test tests/client-email.test.ts",
     "test:content-filter": "node --conditions=react-server --import tsx --test tests/content-filter.test.ts",
+    "test:moderation": "node --conditions=react-server --import tsx --test tests/submission-moderation.test.ts",
     "dev": "node scripts/dev.mjs",
     "build": "next build",
     "start": "next start",
@@ -16,7 +17,8 @@
     "cms:seed": "node --import tsx scripts/seed-cms.ts",
     "db:push": "prisma db push",
     "client-users:cleanup": "node --conditions=react-server --import tsx scripts/cleanup-client-users.ts",
-    "submissions:moderate": "node --conditions=react-server --import tsx scripts/moderate-submissions.ts"
+    "submissions:moderate": "node --conditions=react-server --import tsx scripts/moderate-submissions.ts",
+    "submissions:moderate:safeguard": "node --conditions=react-server --import tsx scripts/moderate-safeguard-submissions.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -30,6 +32,7 @@
     "clsx": "^2.1.1",
     "csv-parse": "7.0.3",
     "framer-motion": "^12.35.2",
+    "gpt-tokenizer": "4.1.2",
     "gsap": "^3.14.2",
     "lucide-react": "^0.577.0",
     "maplibre-gl": "^5.19.0",

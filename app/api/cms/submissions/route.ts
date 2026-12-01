@@ -38,6 +38,7 @@ export async function GET(request: Request) {
       ...(params.validity
         ? { validity: toDatabaseValidity(params.validity) }
         : {}),
+      ...(params.moderateState ? { moderateState: params.moderateState } : {}),
     };
     const result = await prisma.$transaction(
       async (tx) => {

@@ -2,8 +2,10 @@
 
 import { permissions } from "@/services/permission";
 import {
+  SUBMISSION_MODERATE_STATES,
   SUBMISSION_STATUSES,
   SUBMISSION_VALIDITIES,
+  type SubmissionModerateState,
   type SubmissionStatus,
   type SubmissionValidity,
   ROUTE_PATHS,
@@ -40,7 +42,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-const FILTER_KEYS = ["status", "validity"] as const;
+const FILTER_KEYS = ["status", "validity", "moderateState"] as const;
 
 const ACTION_COLUMN_WIDTH_PX = 150;
 const FILTER_WIDTH_PX = 200;
@@ -50,6 +52,12 @@ const VALIDITY_BADGE_COLORS = {
   invalid: "error",
   "need-inspect": "warning",
 } satisfies Record<SubmissionValidity, BadgeColor>;
+
+const MODERATE_STATE_BADGE_COLORS = {
+  uncheck: "default",
+  layer_2_checked: "blue",
+  layer_3_checked: "purple",
+} satisfies Record<SubmissionModerateState, BadgeColor>;
 
 const submissionServices = {
   listService: (params: CrudListParams, signal?: AbortSignal) =>
@@ -188,6 +196,16 @@ export function SubmissionsPage({ permission }: CmsPageProps) {
       ),
     },
     {
+      key: "moderateState",
+      title: t("submission.moderateState"),
+      align: "center",
+      render: (_, row) => (
+        <Badge color={MODERATE_STATE_BADGE_COLORS[row.moderateState]}>
+          {t(`submission.moderateStates.${row.moderateState}`)}
+        </Badge>
+      ),
+    },
+    {
       key: "createdBy",
       align: "center",
       title: t("common.createdBy"),
@@ -321,8 +339,25 @@ export function SubmissionsPage({ permission }: CmsPageProps) {
           }))}
         />
       </div>
+      <div className="cms-searchFilter">
+        <label htmlFor={`${filterId}-moderate-state`}>{t("submission.moderateState")}</label>
+        <Select
+          id={`${filterId}-moderate-state`}
+          popupClassName="cms-popup"
+          aria-label={t("submission.moderateState")}
+          labels={{ clear: `${t("common.clearSelection")}: ${t("submission.moderateState")}` }}
+          placeholder={t("submission.allModerateStates")}
+          value={filters.moderateState}
+          style={{ width: FILTER_WIDTH_PX }}
+          onValueChange={(moderateState) => onChangeFilters({ moderateState })}
+          options={SUBMISSION_MODERATE_STATES.map((value) => ({
+            value,
+            label: t(`submission.moderateStates.${value}`),
+          }))}
+        />
+      </div>
     </>
-  ), [filterId, t, filters.status, filters.validity, onChangeFilters]);
+  ), [filterId, t, filters.status, filters.validity, filters.moderateState, onChangeFilters]);
   const bulkActions = useMemo(() => [
     ...(canStatus
       ? SUBMISSION_STATUSES.map((value) => ({

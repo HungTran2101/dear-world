@@ -50,3 +50,4 @@ next-env.d.ts
 /.agents/rules/context.md
 /docs.local.md
 /omni-res-test.local.md
+/oss-res-test.local.md

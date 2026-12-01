@@ -54,6 +54,7 @@ export function serializeSubmission(row: Submission): CmsSubmissionRecord {
     weatherCode: row.weather_code,
     status: row.status,
     validity: serializeValidity(row.validity),
+    moderateState: row.moderateState,
     createdBy: row.createdBy,
     createdFrom: row.createdFrom,
     createdAt: row.created_at.toISOString(),

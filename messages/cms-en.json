@@ -234,10 +234,12 @@
     "lng": "Longitude",
     "status": "Publication status",
     "validity": "Validity",
+    "moderateState": "Screening status",
     "createdFrom": "Created from",
     "weather": "Weather",
     "allStatuses": "All statuses",
     "allValidities": "All validities",
+    "allModerateStates": "All screening statuses",
     "createTitle": "Create submission",
     "detailTitle": "Submission details",
     "statuses": {
@@ -248,6 +250,11 @@
       "valid": "Valid",
       "invalid": "Invalid",
       "need-inspect": "Needs inspection"
+    },
+    "moderateStates": {
+      "uncheck": "No recorded check",
+      "layer_2_checked": "Layer 2 checked",
+      "layer_3_checked": "Layer 3 checked"
     },
     "sources": {
       "cms": "CMS",

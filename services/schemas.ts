@@ -1,8 +1,10 @@
 import { constants } from "@/app/api/constant";
 import { CLIENT_STATUSES } from "@/app/api/client/constant";
 import {
+  SUBMISSION_MODERATE_STATES,
   SUBMISSION_STATUSES,
   SUBMISSION_VALIDITIES,
+  type SubmissionModerateState,
   DEFAULT_SUBMISSION_STATUS,
   DEFAULT_SUBMISSION_VALIDITY,
   DASHBOARD_SUMMARY_PERIODS,
@@ -186,6 +188,10 @@ export const submissionListSchema = listSchema.shape({
     .optional()
     .transform((value, original) => (original === "" ? undefined : value)),
   validity: submissionValidity()
+    .optional()
+    .transform((value, original) => (original === "" ? undefined : value)),
+  moderateState: yup.mixed<SubmissionModerateState>()
+    .oneOf(SUBMISSION_MODERATE_STATES, "errors.validation")
     .optional()
     .transform((value, original) => (original === "" ? undefined : value)),
 });

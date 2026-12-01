@@ -110,31 +110,54 @@ Schedule `pnpm client-users:cleanup` hourly on the host and use the same `TZ` ac
 server instances. See [client authentication](contexts/client-auth.md) and
 [CMS contracts](contexts/cms.md) for setup, ownership and moderation details.
 
-## Hourly thought moderation
+## Thought moderation jobs
 
 Sign in to OpenAI Platform, select an API project and choose **Create new secret
 key**. A restricted key needs **Model capabilities → Request** for moderation.
 The moderation endpoint is free and subject to the project's rate limits.
 [API keys](https://platform.openai.com/api-keys) · [API permissions](https://developers.openai.com/api/docs/guides/rbac) · [Omni model limits](https://developers.openai.com/api/docs/models/omni-moderation-latest)
 
-For a local test, add these settings to `.env.development.local` in the repo root
-and fill in the key on your machine.
+Create a separate Groq API key for `openai/gpt-oss-safeguard-20b`.
+[Groq API keys](https://console.groq.com/keys) · [Groq rate limits](https://console.groq.com/docs/rate-limits)
+
+For a local test, add these settings to `.env.development.local` at the repo root
+and fill in the keys on your machine.
 
 ```dotenv
 OPENAI_API_KEY=
 OPENAI_MODERATION_ENABLED=1
 OPENAI_MODERATION_LOG_LOCAL=1
+GROQ_API_KEY=
+GROQ_MODERATION_ENABLED=1
+GROQ_MODERATION_LOG_LOCAL=1
 ```
 
-Submit test thoughts through the app, then run `pnpm submissions:moderate` on
-your development database. After a successful Omni response, inspect
-`omni-res-test.local.md` in the repo root. Each entry contains the response JSON
-with the run timestamp and update count. Git ignores this file.
+Submit test thoughts through the app. On your development database, run
+`pnpm submissions:moderate`, then `pnpm submissions:moderate:safeguard`. After a
+successful Omni response, inspect `omni-res-test.local.md` at the repo root for
+the response JSON and update count. Safeguard writes Groq JSON responses and
+their HTTP status to `oss-res-test.local.md`, including JSON error responses.
+Both logs are development-only and ignored by Git.
 
-On the host, schedule `pnpm submissions:moderate` once an hour (cron expression
-`0 * * * *`) from the repo root. Use one scheduler with overlapping runs disabled,+set `NODE_ENV=production`, and provide `DATABASE_URL`, `OPENAI_API_KEY` and
-`OPENAI_MODERATION_ENABLED=1` to the job. Keep `OPENAI_MODERATION_LOG_LOCAL=0` on
-the host. The job sends one request at most, oldest pending thoughts first.
-`OPENAI_MODERATION_MAX_PAYLOAD_BYTES` defaults to 8,000 UTF-8 bytes per JSON
-request and accepts values from 4,000 to 32,000. This cap is an application
-setting. Thoughts that do not fit stay queued for the next run.
+When upgrading, stop the previous hourly Omni schedule, apply the schema with
+`pnpm db:push`, and run `pnpm prisma:generate`. Configure both jobs from the repo
+root on the host with overlapping runs disabled for each job.
+
+| Command | Cron |
+| --- | --- |
+| `pnpm submissions:moderate` | `*/30 * * * *` |
+| `pnpm submissions:moderate:safeguard` | `*/5 * * * *` |
+
+Set `NODE_ENV=production`, `DATABASE_URL`, and the matching API key and enable
+flag for each host job. Set `OPENAI_MODERATION_LOG_LOCAL=0` and
+`GROQ_MODERATION_LOG_LOCAL=0` on the host.
+
+Each job sends at most one request per run, oldest eligible thoughts first.
+Omni caps its JSON payload at 8,000 UTF-8 bytes in `lib/omniModeration.ts`.
+Safeguard sends up to three thoughts, with an
+estimated input budget of 1,200 tokens and a 512-token completion cap. Overflow
+waits for the next run. A thought that exceeds the Safeguard budget on its own
+stays available for CMS review while the job checks later thoughts. With a
+completed JSON response, Safeguard applies usable verdicts by ID and leaves
+thoughts with missing, invalid, or duplicate results queued for the next run. If
+Safeguard is disabled, Omni-cleared thoughts remain queued at `layer_2_checked`.

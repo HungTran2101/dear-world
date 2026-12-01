@@ -14,11 +14,8 @@ async function main() {
   }
 
   const apiKey = process.env.OPENAI_API_KEY?.trim();
-  const maxPayloadBytes = Number(process.env.OPENAI_MODERATION_MAX_PAYLOAD_BYTES?.trim() || 8_000);
-  if (!apiKey || !Number.isInteger(maxPayloadBytes) || maxPayloadBytes < 4_000 || maxPayloadBytes > 32_000) {
-    console.error(!apiKey
-      ? "OPENAI_API_KEY is required when Omni moderation is enabled."
-      : "OPENAI_MODERATION_MAX_PAYLOAD_BYTES must be an integer between 4000 and 32000.");
+  if (!apiKey) {
+    console.error("OPENAI_API_KEY is required when Omni moderation is enabled.");
     process.exitCode = 1;
     return;
   }
@@ -29,7 +26,7 @@ async function main() {
   const { moderatePendingSubmissions } = await import("../lib/omniModeration");
   const { prisma } = await import("../lib/prisma");
   try {
-    const result = await moderatePendingSubmissions(prisma, { apiKey, maxPayloadBytes, logPath });
+    const result = await moderatePendingSubmissions(prisma, { apiKey, logPath });
     if (result.kind === "empty") console.log("No thoughts are waiting for Omni moderation.");
     if (result.kind === "complete") {
       console.log(`Omni moderated ${result.sent} thoughts and updated ${result.updated}.`);

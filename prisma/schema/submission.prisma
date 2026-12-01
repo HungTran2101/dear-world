@@ -11,6 +11,7 @@ model Submission {
   updated_at      DateTime           @updatedAt
   status          SubmissionStatus   @default(published)
   validity        SubmissionValidity @default(need_inspect)
+  moderateState   SubmissionModerateState @default(uncheck)
   createdBy       String             @default("client")
   createdFrom     SubmissionSource   @default(client)
   updatedBy       String?
@@ -18,6 +19,7 @@ model Submission {
   @@index([clientUserId])
   @@index([lat, lng])
   @@index([created_at])
+  @@index([moderateState, status, validity, created_at, id])
   @@map("submissions")
 }
 
@@ -30,6 +32,12 @@ enum SubmissionValidity {
   valid
   invalid
   need_inspect @map("need-inspect")
+}
+
+enum SubmissionModerateState {
+  uncheck
+  layer_2_checked
+  layer_3_checked
 }
 
 enum SubmissionSource {

@@ -1,4 +1,4 @@
-import type { SubmissionStatus, SubmissionValidity } from "@/services/constant";
+import type { SubmissionModerateState, SubmissionStatus, SubmissionValidity } from "@/services/constant";
 
 export interface CmsSubmissionRecord {
   id: string;
@@ -9,6 +9,7 @@ export interface CmsSubmissionRecord {
   weatherCode: number | null;
   status: SubmissionStatus;
   validity: SubmissionValidity;
+  moderateState: SubmissionModerateState;
   createdBy: string;
   createdFrom: "cms" | "client";
   createdAt: string;

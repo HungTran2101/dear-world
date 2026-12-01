@@ -6,7 +6,8 @@ import { z } from "zod";
 const MODEL = "omni-moderation-latest";
 const ENDPOINT = "https://api.openai.com/v1/moderations";
 const REQUEST_TIMEOUT_MS = 30_000;
-const pending = { status: "published", validity: "need_inspect" } as const;
+const MAX_PAYLOAD_BYTES = 8_000;
+const pending = { status: "published", validity: "need_inspect", moderateState: "uncheck" } as const;
 const emptyRequestBytes = Buffer.byteLength(JSON.stringify({ model: MODEL, input: [] }));
 
 const responseSchema = z.object({
@@ -48,13 +49,13 @@ async function requestModeration(input: string[], apiKey: string) {
 
 export async function moderatePendingSubmissions(
   prisma: Pick<PrismaClient, "submission" | "$transaction">,
-  { apiKey, maxPayloadBytes, logPath }: { apiKey: string; maxPayloadBytes: number; logPath?: string },
+  { apiKey, logPath }: { apiKey: string; logPath?: string },
 ) {
   const rows = await prisma.submission.findMany({
     where: pending,
     orderBy: [{ created_at: "asc" }, { id: "asc" }],
     // Mỗi chuỗi trong JSON tốn ít nhất hai dấu nháy và một dấu phẩy, trừ phần tử đầu.
-    take: Math.floor(maxPayloadBytes / 3),
+    take: Math.floor(MAX_PAYLOAD_BYTES / 3),
     select: { id: true, description: true, updated_at: true },
   });
   if (rows.length === 0) return { kind: "empty" } as const;
@@ -64,7 +65,7 @@ export async function moderatePendingSubmissions(
   let bodyBytes = emptyRequestBytes;
   for (const { description } of rows) {
     bodyBytes += Buffer.byteLength(JSON.stringify(description)) + (input.length ? 1 : 0);
-    if (bodyBytes > maxPayloadBytes) break;
+    if (bodyBytes > MAX_PAYLOAD_BYTES) break;
     input.push(description);
   }
   if (input.length === 0)
@@ -88,11 +89,11 @@ export async function moderatePendingSubmissions(
     const updates = [];
     if (flagged.length) updates.push(prisma.submission.updateMany({
       where: { ...pending, OR: flagged },
-      data: { status: "unpublished", validity: "invalid", updatedBy: "omni-moderation" },
+      data: { status: "unpublished", validity: "invalid", moderateState: "layer_2_checked", updatedBy: "Layer 2" },
     }));
     if (clear.length) updates.push(prisma.submission.updateMany({
       where: { ...pending, OR: clear },
-      data: { validity: "valid", updatedBy: "omni-moderation" },
+      data: { moderateState: "layer_2_checked", updatedBy: "Layer 2" },
     }));
     const outcomes = await prisma.$transaction(updates);
     updated = outcomes.reduce((total, outcome) => total + outcome.count, 0);
