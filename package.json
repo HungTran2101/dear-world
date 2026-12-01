@@ -15,7 +15,8 @@
     "prisma:generate": "prisma generate",
     "cms:seed": "node --import tsx scripts/seed-cms.ts",
     "db:push": "prisma db push",
-    "client-users:cleanup": "node --conditions=react-server --import tsx scripts/cleanup-client-users.ts"
+    "client-users:cleanup": "node --conditions=react-server --import tsx scripts/cleanup-client-users.ts",
+    "submissions:moderate": "node --conditions=react-server --import tsx scripts/moderate-submissions.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

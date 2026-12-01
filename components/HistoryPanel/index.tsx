@@ -9,13 +9,14 @@ import { deleteSubmission, getSubmissionHistory } from "@/services/submissions";
 import type { SubmissionPin } from "@/services/submissions/types";
 import { useSubmissionMapStore } from "@/store/useSubmissionMapStore";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, History, MapPin, Search, Trash2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleAlert, Clock3, History, MapPin, Search, Trash2, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { memo, useEffect, useRef, useState } from "react";
 import { LoadingDots } from "../shared/LoadingDots";
 import { Dialog } from "../ui/dialog";
 import { GlassButton } from "../ui/glass-button";
 import { RefractiveGlass } from "../ui/refractive-glass";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 
 interface HistoryPanelProps {
   open: boolean;
@@ -101,6 +102,8 @@ function HistoryContents({
       };
     },
     enabled: open && Boolean(identityKey) && !searching,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: "always",
   });
   const items = data?.items ?? [];
   const loading = Boolean(identityKey) && (isPending || isPlaceholderData || searching);
@@ -205,12 +208,32 @@ function HistoryContents({
               const code = item.weather_code == null ? "" : String(item.weather_code);
               const atmosphere = code && weather.has(code) ? weather(code) : item.weather_summary;
               const createdAt = item.created_at ? new Date(item.created_at) : null;
+              const rejected = item.status === "unpublished" || item.validity === "invalid";
+              const moderation = rejected ? "rejected" : item.validity === "need-inspect" ? "pending" : undefined;
+              const moderationMessage = moderation && t(rejected ? "moderationRejected" : "moderationPending");
               return (
                 <li
                   key={item.id}
                   className="historyPanel-item"
+                  data-moderation={moderation}
                 >
-                  <p className="historyPanel-itemThought">{item.description}</p>
+                  <div className="historyPanel-itemHeading">
+                    <p className="historyPanel-itemThought">{item.description}</p>
+                    {moderationMessage ? (
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            type="button"
+                            className="historyPanel-itemModeration"
+                            aria-label={moderationMessage}
+                          >
+                            {rejected ? <CircleAlert size={16} aria-hidden="true" /> : <Clock3 size={16} aria-hidden="true" />}
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent align="end" sideOffset={6}>{moderationMessage}</TooltipContent>
+                      </Tooltip>
+                    ) : null}
+                  </div>
                   {atmosphere && <p className="historyPanel-itemWeather">{atmosphere}</p>}
                   {createdAt && !Number.isNaN(createdAt.getTime()) && (
                     <time
@@ -233,19 +256,18 @@ function HistoryContents({
                       <Trash2 aria-hidden="true" />
                       {t("delete")}
                     </GlassButton>
-                    <GlassButton
-                      type="button"
-                      primaryColor="darkBlue"
-                      disabled={!map || isSubmitting || item.status === "unpublished"}
-                      onClick={() => onVisit(item)}
-                    >
-                      <MapPin size={16} aria-hidden="true" />
-                      {t("takeMeThere")}
-                    </GlassButton>
+                    {!rejected ? (
+                      <GlassButton
+                        type="button"
+                        primaryColor="darkBlue"
+                        disabled={!map || isSubmitting}
+                        onClick={() => onVisit(item)}
+                      >
+                        <MapPin size={16} aria-hidden="true" />
+                        {t("takeMeThere")}
+                      </GlassButton>
+                    ) : null}
                   </div>
-                  {item.status === "unpublished" && (
-                    <sub className="historyPanel-muted mb-2 mt-4">{t("unpublished")}</sub>
-                  )}
                 </li>
               );
             })}

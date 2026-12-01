@@ -1,4 +1,4 @@
-import type { SubmissionStatus } from "@/services/constant";
+import type { SubmissionStatus, SubmissionValidity } from "@/services/constant";
 import type { PaginatedResponse } from "@/services/shared/pagination";
 
 export interface SubmissionPin {
@@ -27,6 +27,7 @@ export interface CreateSubmissionResponse extends Submission {
 
 export interface SubmissionHistoryItem extends Submission {
   status: SubmissionStatus;
+  validity: SubmissionValidity;
   created_at: string;
 }
 

@@ -35,6 +35,8 @@ The eleventh valid submission rejected by those limits in ten minutes triggers a
 
 The API checks the session, input, account status and quota before running the content filter. It rechecks status and quota under the account lock before saving so simultaneous requests honor the same limits. An eligible request with a content match returns `422` with `code: "invalid_content"` and the matched keywords and text. The writer shows the matches in a dialog, preserves the draft and pin, and skips refreshing the session because quota is unchanged. If the filter is unavailable and the thought can be saved, creation returns `201` with `status: "unpublished"` and the save counts toward quota. The writer completes the save animation, clears the draft and pin, and refreshes private history. Marker refresh, map zoom and opening the saved thought only run for published thoughts. The saved thought is available in private history for the author and awaits inspection in the CMS.
 
+Thoughts that pass the local filter are saved immediately as `published` and `need-inspect`. The [hourly Omni moderation job](../README.md#hourly-thought-moderation) checks these thoughts when enabled. It marks unflagged thoughts `valid` and changes flagged thoughts to `unpublished` and `invalid`. The creation request only waits for the local filter.
+
 ## Visibility and author actions
 
 | Thought state | Map and direct links | Author’s private history |
@@ -43,6 +45,6 @@ The API checks the session, input, account status and quota before running the c
 | Published and awaiting review or invalid | Visible to the signed-in author | Visible |
 | Unpublished | Hidden, including from the author’s map | Visible |
 
-Public responses omit identities and exact timestamps. Private history includes the author’s creation times, supports search and pagination, and offers navigation to thoughts visible on the map. Changing accounts clears previous private queries and refreshes map visibility across tabs.
+Public responses omit identities and exact timestamps. Private history includes the author’s creation times and current `status` and `validity`. It shows a pending-review message for `published` and `need-inspect` and an unsuitable-content message for `unpublished` or `invalid`. It refreshes when reopened or when focus returns to its tab. History supports search and pagination and offers navigation to thoughts visible on the map. Changing accounts clears previous private queries and refreshes map visibility across tabs.
 
 Submitted words, coordinates and weather are immutable. Authors can delete their own thoughts after confirmation, including while suspended or banned. CMS deletion and moderation follow the [CMS permission rules](cms.md).

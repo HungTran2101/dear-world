@@ -1,8 +1,8 @@
 import { prisma } from "@/lib/prisma";
-import type { PaginatedResponse } from "@/services/shared/pagination";
+import type { SubmissionHistoryPage } from "@/services/submissions/types";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { submissionViewer } from "@/lib/submissionModeration";
+import { serializeValidity, submissionViewer } from "@/lib/submissionModeration";
 import { clientJson } from "@/app/api/_handlers/clientHttp";
 
 const PAGE_SIZE = 10;
@@ -72,11 +72,16 @@ export async function GET(request: NextRequest) {
         weather_code: true,
         created_at: true,
         status: true,
+        validity: true,
       },
     });
-    return NextResponse.json<PaginatedResponse<(typeof items)[number]>>(
+    return NextResponse.json<SubmissionHistoryPage>(
       {
-        items,
+        items: items.map(({ validity, created_at, ...item }) => ({
+          ...item,
+          validity: serializeValidity(validity),
+          created_at: created_at.toISOString(),
+        })),
         metadata: {
           page,
           pageSize: PAGE_SIZE,
