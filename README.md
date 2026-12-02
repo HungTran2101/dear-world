@@ -136,19 +136,8 @@ the stack and keeps its PostgreSQL volume. With Docker Desktop running, use
 
 ### Publish and pull from GHCR
 
-Provision the private GHCR package before the first app publish. A package created
-by a workflow in a public repository can inherit public visibility. Run the
-one-time bootstrap from a GitHub package owner's terminal using a classic PAT with
-`write:packages` for the login password. Confirm **Private** under Package
-settings, then grant this repository **Write** under **Manage Actions access**.
-Keep the `bootstrap` tag so CI can verify visibility before publishing the app.
-
-```sh
-docker login ghcr.io -u YOUR_GITHUB_USERNAME
-docker pull hello-world:latest
-docker tag hello-world:latest ghcr.io/hungtran2101/dear-world:bootstrap
-docker push ghcr.io/hungtran2101/dear-world:bootstrap
-```
+The [Dear World GHCR package](https://github.com/HungTran2101/dear-world/pkgs/container/dear-world)
+is public. Anyone can pull an image without signing in.
 
 Before the first push, set the repository Actions variable
 `NEXT_PUBLIC_TURNSTILE_SITE_KEY` to the public site key of an invisible Turnstile
@@ -161,15 +150,13 @@ running the stack.
 PRs targeting `pre-production` run lint, type checks and a container smoke test.
 Every push to `pre-production`, including a merge, runs those checks, publishes
 `ghcr.io/hungtran2101/dear-world:sha-<commit>`, and tests the published digest on
-both Linux architectures. The workflow uses its built-in `GITHUB_TOKEN`.
-The publish job requires the bootstrap tag and checks that it can only be read
-when authenticated. The run summary shows the image reference by digest and the
-verification results.
+both Linux architectures. The workflow uses its built-in `GITHUB_TOKEN` to
+publish, then pulls the image anonymously for verification. The run summary shows
+the image reference by digest and the verification results.
 
-For a local pull, sign in with `docker login ghcr.io -u YOUR_GITHUB_USERNAME`
-and use a classic PAT with `read:packages` as the password. Use the verified
-`ghcr.io/hungtran2101/dear-world@sha256:<digest>` reference from the workflow summary
-as `DEAR_WORLD_IMAGE` in `.env.docker`, then run:
+Set `DEAR_WORLD_IMAGE` in `.env.docker` to the verified
+`ghcr.io/hungtran2101/dear-world@sha256:<digest>` reference from the workflow
+summary, then run:
 
 ```sh
 docker pull "ghcr.io/hungtran2101/dear-world@sha256:<digest>"
