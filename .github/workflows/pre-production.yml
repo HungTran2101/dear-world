@@ -87,6 +87,32 @@ jobs:
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Verify the GHCR package is private
+        run: |
+          repository="${GITHUB_REPOSITORY,,}"
+          image="ghcr.io/$repository"
+          if ! docker buildx imagetools inspect --raw "$image:bootstrap" >/dev/null; then
+            echo '::error::Create a private GHCR package with a bootstrap tag and grant this repository Actions write access. See README.md.'
+            exit 1
+          fi
+
+          # Xác nhận quyền ẩn danh trên chính manifest đã đọc được khi đăng nhập.
+          token_file="$RUNNER_TEMP/ghcr-anonymous-token.json"
+          status="$(curl -sS --max-time 20 -o "$token_file" -w '%{http_code}' -G 'https://ghcr.io/token' \
+            --data-urlencode 'service=ghcr.io' --data-urlencode "scope=repository:$repository:pull")"
+          if [[ "$status" == 200 ]]; then
+            token="$(jq -er '.token // .access_token' "$token_file")"
+            status="$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' \
+              -H "Authorization: Bearer $token" \
+              -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.docker.distribution.manifest.list.v2+json' \
+              "https://ghcr.io/v2/$repository/manifests/bootstrap")"
+            if [[ "$status" == 404 ]]; then exit 0; fi
+          fi
+          case "$status" in
+            401|403) ;;
+            200) echo '::error::The GHCR package is publicly readable. Publishing requires a private package.'; exit 1 ;;
+            *) echo "::error::Unable to verify GHCR package visibility (HTTP $status)."; exit 1 ;;
+          esac
       - name: Build and push to GHCR
         id: image
         env:

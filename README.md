@@ -136,6 +136,20 @@ the stack and keeps its PostgreSQL volume. With Docker Desktop running, use
 
 ### Publish and pull from GHCR
 
+Provision the private GHCR package before the first app publish. A package created
+by a workflow in a public repository can inherit public visibility. Run the
+one-time bootstrap from a GitHub package owner's terminal using a classic PAT with
+`write:packages` for the login password. Confirm **Private** under Package
+settings, then grant this repository **Write** under **Manage Actions access**.
+Keep the `bootstrap` tag so CI can verify visibility before publishing the app.
+
+```sh
+docker login ghcr.io -u YOUR_GITHUB_USERNAME
+docker pull hello-world:latest
+docker tag hello-world:latest ghcr.io/hungtran2101/dear-world:bootstrap
+docker push ghcr.io/hungtran2101/dear-world:bootstrap
+```
+
 Before the first push, set the repository Actions variable
 `NEXT_PUBLIC_TURNSTILE_SITE_KEY` to the public site key of an invisible Turnstile
 widget that allows `localhost`. Set `NEXT_PUBLIC_CARTO_BASEMAP_API_KEY` if the test
@@ -148,8 +162,9 @@ PRs targeting `pre-production` run lint, type checks and a container smoke test.
 Every push to `pre-production`, including a merge, runs those checks, publishes
 `ghcr.io/hungtran2101/dear-world:sha-<commit>`, and tests the published digest on
 both Linux architectures. The workflow uses its built-in `GITHUB_TOKEN`.
-Keep the GHCR package private and allow this repository to access it. The Actions
-run summary shows the image reference by digest and the verification results.
+The publish job requires the bootstrap tag and checks that it can only be read
+when authenticated. The run summary shows the image reference by digest and the
+verification results.
 
 For a local pull, sign in with `docker login ghcr.io -u YOUR_GITHUB_USERNAME`
 and use a classic PAT with `read:packages` as the password. Use the verified
