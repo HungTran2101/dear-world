@@ -11,6 +11,7 @@ The lavender paper note is the identity mark. The cover and social preview pair 
 | Asset | Use |
 | --- | --- |
 | [Cover illustration](../public/favicon/cover-image.png) | README banner, 2025 × 777 |
+| [Email banner](../public/favicon/email-banner.jpg) | Compact JPEG of the cover illustration for verification emails |
 | [Social preview](../public/favicon/metadata-image.png) | Link previews, 2169 × 725 |
 | [Browser and device icons](../public/favicon/) | Browser tabs, touch icons and installed shortcuts |
 | [Web manifest](../public/favicon/site.webmanifest) | Full and short application names |

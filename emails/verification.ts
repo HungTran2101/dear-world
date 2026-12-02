@@ -1,3 +1,10 @@
+import "server-only";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+
+const LOGO_CONTENT_ID = "dear-world-logo";
+const BANNER_CONTENT_ID = "dear-world-banner";
+
 const EMAIL_COPY = {
   en: {
     subject: "Verify your email for Dear World",
@@ -26,15 +33,23 @@ const escapeHtml = (value: string) =>
     (character) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]!,
   );
-export function verificationEmail(token: string, locale: "en" | "vi", appUrl: string) {
+export async function verificationEmail(token: string, locale: "en" | "vi", appUrl: string) {
   const copy = EMAIL_COPY[locale];
   const url = new URL("/email-verify", appUrl);
   url.searchParams.set("token", token);
   const safeUrl = escapeHtml(url.href);
-  const logoUrl = escapeHtml(new URL("/favicon/android-chrome-192x192.png", appUrl).href);
+  // Nhúng ảnh vào thư để hộp thư không cần truy cập máy chủ chạy ứng dụng.
+  const [logo, banner] = await Promise.all([
+    readFile(join(process.cwd(), "public/favicon/android-chrome-192x192.png"), "base64"),
+    readFile(join(process.cwd(), "public/favicon/email-banner.jpg"), "base64"),
+  ]);
 
   return {
     subject: copy.subject,
+    attachments: [
+      { content_id: LOGO_CONTENT_ID, filename: "dear-world-logo.png", content_type: "image/png", content: logo },
+      { content_id: BANNER_CONTENT_ID, filename: "dear-world-banner.jpg", content_type: "image/jpeg", content: banner },
+    ],
     text: `Dear World\n\n${copy.title}\n\n${copy.intro}\n\n${copy.button}: ${url.href}\n\n${copy.deadline}\n\n${copy.ignore}`,
     html: `<!doctype html>
 <html lang="${locale}">
@@ -54,13 +69,15 @@ export function verificationEmail(token: string, locale: "en" | "vi", appUrl: st
               <table role="presentation" cellspacing="0" cellpadding="0">
                 <tr>
                   <td width="40" valign="middle">
-                    <img src="${logoUrl}" alt="" width="40" height="40" style="display:block;border:0">
+                    <img src="cid:${LOGO_CONTENT_ID}" alt="" width="40" height="40" style="display:block;border:0">
                   </td>
                   <td valign="middle" style="padding-left:10px;font-size:16px;font-weight:bold;line-height:22px;color:#302A47">
                     Dear World
                   </td>
                 </tr>
               </table>
+              <img src="cid:${BANNER_CONTENT_ID}" alt="" width="470"
+                style="display:block;width:100%;max-width:470px;height:auto;margin-top:20px;border:0;border-radius:8px">
               <h1 style="margin:24px 0 12px;font-family:Georgia,'Times New Roman',serif;font-size:30px;font-weight:normal;line-height:38px">
                 ${copy.title}
               </h1>

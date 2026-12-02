@@ -17,8 +17,6 @@ import { EMAIL_CONFIG } from "@/emails/config";
 import { verificationEmail } from "@/emails/verification";
 import { checkClientEmailDomain } from "@/lib/clientEmailDomain";
 
-const VERIFICATION_EMAIL_TEMPLATE_VERSION = "v3";
-
 const tokenFor = (id: string) =>
   `${id}.${createHmac("sha256", clientAuthSecret()).update(`verify:${id}`).digest("base64url")}`;
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
@@ -82,7 +80,7 @@ export async function sendClientVerification(userId: string, locale: "en" | "vi"
       pending = await tx.verification.create({
         data: {
           id,
-          identifier: `${prefix}${user.verificationSendCount + 1}:${VERIFICATION_EMAIL_TEMPLATE_VERSION}:${locale}:pending`,
+          identifier: `${prefix}${user.verificationSendCount + 1}:${locale}:pending`,
           value: hashToken(tokenFor(id)),
           expiresAt: verificationDeadline(user),
         },
@@ -97,26 +95,20 @@ export async function sendClientVerification(userId: string, locale: "en" | "vi"
   });
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) throw new ClientHttpError(503, "emailFailed");
-  const identifierParts = slot.record.identifier.split(":");
-  const templateVersion = identifierParts.at(-3);
-  const savedLocale = identifierParts.at(-2) === "vi" ? "vi" : "en";
-  const mail = verificationEmail(
-    tokenFor(slot.record.id),
-    savedLocale,
-    process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
-  );
-  // Lượt từ mẫu cũ cần khóa riêng vì liên kết trong nội dung đã đổi.
-  const idempotencyKey = templateVersion === VERIFICATION_EMAIL_TEMPLATE_VERSION
-    ? `client-verification/${slot.record.id}`
-    : `client-verification/${VERIFICATION_EMAIL_TEMPLATE_VERSION}/${slot.record.id}`;
+  const savedLocale = slot.record.identifier.split(":").at(-2) === "vi" ? "vi" : "en";
   let response: Response;
   try {
+    const mail = await verificationEmail(
+      tokenFor(slot.record.id),
+      savedLocale,
+      process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+    );
     response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
-        "Idempotency-Key": idempotencyKey,
+        "Idempotency-Key": `client-verification/${slot.record.id}`,
       },
       body: JSON.stringify({
         from: EMAIL_CONFIG.noReply,
@@ -140,8 +132,7 @@ export async function sendClientVerification(userId: string, locale: "en" | "vi"
       if (slot.reservedNewSend) await refundVerificationSend(userId, slot.record, slot.sentAt);
       throw new ClientHttpError(503, "emailQuotaExceeded");
     }
-    // Khóa gắn với token và người nhận. Nếu Resend đã gửi trước khi đổi Reply-To,
-    // payload mới có thể xung đột với thư đã gửi. Ghi nhận lượt cũ thay vì gửi trùng.
+    // Nếu Resend đã chấp nhận thư dùng cùng khóa, ghi nhận lượt đó là đã gửi dù nội dung đã thay đổi.
     if (slot.reservedNewSend || response.status !== 409 || errorName !== "invalid_idempotent_request") {
       throw new ClientHttpError(503, "emailFailed");
     }

@@ -50,7 +50,7 @@ Template downloads and export require page access. Upload requires the create pe
 
 **Client users.** The list supports email search and a status filter. Existing email and password are read-only. Creating an account, changing its status, deleting it and revoking a ban each require the corresponding permission. Choosing a non-default initial status also requires status-change permission. A verified account retains its verification. Client status audit fields identify the latest change and its CMS actor when available.
 
-When the CMS creates an unverified client, the shared verification sender checks email DNS and requests delivery through Resend. A send failure returns `emailError: true` with the created record.
+When the CMS creates an unverified client, the shared verification sender checks email DNS and requests delivery of the [Dear World verification email](client-auth.md#authentication-api) with its embedded logo and banner through Resend. A send failure returns `emailError: true` with the created record.
 
 The detail panel places the account email, reference and status above two sections titled Email verification and Activity and limits. Narrow screens stack the sections and move the status below the account identity. The status dropdown is at most `14rem` wide in both the detail and creation forms.
 
