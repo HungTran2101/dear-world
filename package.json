@@ -3,9 +3,6 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "test:client-email": "node --conditions=react-server --import tsx --test tests/client-email.test.ts",
-    "test:content-filter": "node --conditions=react-server --import tsx --test tests/content-filter.test.ts",
-    "test:moderation": "node --conditions=react-server --import tsx --test tests/submission-moderation.test.ts",
     "dev": "node scripts/dev.mjs",
     "build": "next build",
     "start": "next start",

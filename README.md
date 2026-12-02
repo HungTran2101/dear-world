@@ -110,6 +110,75 @@ Schedule `pnpm client-users:cleanup` hourly on the host and use the same `TZ` ac
 server instances. See [client authentication](contexts/client-auth.md) and
 [CMS contracts](contexts/cms.md) for setup, ownership and moderation details.
 
+## Docker and pre-production
+
+On Windows, start Docker Desktop in Linux containers mode and check that
+`docker version` shows a Linux server. Copy `.env.docker.example` to `.env.docker`.
+Generate three distinct hex strings for the PostgreSQL password and the two auth
+secrets. `node -p "require('node:crypto').randomBytes(32).toString('hex')"` generates
+one value per run. Compose uses a dedicated PostgreSQL database on its internal
+network and constructs `DATABASE_URL` from the PostgreSQL password.
+
+### Build and run locally
+
+```sh
+docker compose --env-file .env.docker build app tools
+docker compose --env-file .env.docker up -d --wait db
+docker compose --env-file .env.docker run --rm --no-deps tools pnpm db:push
+docker compose --env-file .env.docker up -d --wait --no-build proxy
+node scripts/smoke-container.mjs
+```
+
+Open `http://localhost:3000`. The local proxy forwards the client IP used by the
+public and CMS sign-in limits. `docker compose --env-file .env.docker down` stops
+the stack and keeps its PostgreSQL volume. With Docker Desktop running, use
+`docker compose --env-file .env.docker logs app proxy db` for startup errors.
+
+### Publish and pull from GHCR
+
+Before the first push, set the repository Actions variable
+`NEXT_PUBLIC_TURNSTILE_SITE_KEY` to the public site key of an invisible Turnstile
+widget that allows `localhost`. Set `NEXT_PUBLIC_CARTO_BASEMAP_API_KEY` if the test
+map needs a CARTO key. Next.js embeds these values and `NEXT_PUBLIC_APP_URL` at
+build time. This workflow builds with `http://localhost:3000` as the app URL.
+The database, auth secrets, Turnstile secret and Resend key are supplied when
+running the stack.
+
+PRs targeting `pre-production` run lint, type checks and a container smoke test.
+Every push to `pre-production`, including a merge, runs those checks, publishes
+`ghcr.io/hungtran2101/dear-world:sha-<commit>`, and tests the published digest on
+both Linux architectures. The workflow uses its built-in `GITHUB_TOKEN`.
+Keep the GHCR package private and allow this repository to access it. The Actions
+run summary shows the image reference by digest and the verification results.
+
+For a local pull, sign in with `docker login ghcr.io -u YOUR_GITHUB_USERNAME`
+and use a classic PAT with `read:packages` as the password. Use the verified
+`ghcr.io/hungtran2101/dear-world@sha256:<digest>` reference from the workflow summary
+as `DEAR_WORLD_IMAGE` in `.env.docker`, then run:
+
+```sh
+docker pull "ghcr.io/hungtran2101/dear-world@sha256:<digest>"
+docker compose --env-file .env.docker build tools
+docker compose --env-file .env.docker up -d --wait db
+docker compose --env-file .env.docker run --rm --no-deps tools pnpm db:push
+docker compose --env-file .env.docker up -d --wait --no-build proxy
+node scripts/smoke-container.mjs
+```
+
+### Verify sign-in and email
+
+Set `TURNSTILE_SECRET_KEY` to the secret for the same localhost widget and
+`RESEND_API_KEY` to a sending key authorized for `dearworld.space`. Start the stack
+with those values and open `http://localhost:3000` in Chrome or Edge. Register
+with a test inbox you control, verify that the email shows the logo and banner,
+open its localhost verification link in the same browser, then sign out and back
+in. Check that the account remains verified after reload.
+
+Set `CMS_INITIAL_ADMIN_PASSWORD` for the test database and seed it with
+`docker compose --env-file .env.docker run --rm --no-deps tools pnpm cms:seed`.
+Sign in as `admin` at `/cms/login` and confirm the CMS opens with its own session.
+The VPS deployment will use a build configured for its own origin and widget.
+
 ## Thought moderation jobs
 
 Sign in to OpenAI Platform, select an API project and choose **Create new secret
