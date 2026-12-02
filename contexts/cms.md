@@ -50,6 +50,8 @@ Template downloads and export require page access. Upload requires the create pe
 
 **Client users.** The list supports email search and a status filter. Existing email and password are read-only. Creating an account, changing its status, deleting it and revoking a ban each require the corresponding permission. Choosing a non-default initial status also requires status-change permission. A verified account retains its verification. Client status audit fields identify the latest change and its CMS actor when available.
 
+When the CMS creates an unverified client, the shared verification sender checks email DNS and requests delivery through Resend. A send failure returns `emailError: true` with the created record.
+
 The detail panel places the account email, reference and status above two sections titled Email verification and Activity and limits. Narrow screens stack the sections and move the status below the account identity. The status dropdown is at most `14rem` wide in both the detail and creation forms.
 
 **Accounts and roles.** Staff accounts can hold multiple roles. Account creation and editing use session-authorized role options. Password reset has its own permission. Deactivation and administrative password reset revoke sessions. A self-service password change requires the current password and revokes other sessions. Roles assign code-defined permissions through a module matrix with standard actions and module-specific extras. Assigned roles are protected from deletion.

@@ -248,8 +248,7 @@
       "unauthorized": "Vui lòng đăng nhập lại để tiếp tục.",
       "forbidden": "Thao tác này không khả dụng.",
       "emailDomainInvalid": "Tên miền email này có vẻ không nhận thư. Bạn kiểm tra lại địa chỉ email nhé.",
-      "emailDnsTemporary": "Chưa thể kiểm tra tên miền email lúc này. Bạn thử lại nhé.",
-      "emailUndeliverable": "Chúng mình không thể gửi email xác minh đến địa chỉ này. Vui lòng dùng email khác hoặc liên hệ để được hỗ trợ."
+      "emailDnsTemporary": "Chưa thể kiểm tra tên miền email lúc này. Bạn thử lại nhé."
     },
     "openSidebar": "Gửi một suy nghĩ",
     "closeSidebar": "Đóng thanh viết suy nghĩ",

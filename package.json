@@ -48,7 +48,6 @@
     "sass": "^1.97.3",
     "server-only": "^0.0.1",
     "shadcn": "^4.4.0",
-    "svix": "^2.10.0",
     "tailwind-merge": "^3.5.0",
     "tldts": "7.0.25",
     "yup": "^1.7.1",

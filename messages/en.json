@@ -248,8 +248,7 @@
       "unauthorized": "Please sign in again to continue.",
       "forbidden": "This action is not available.",
       "emailDomainInvalid": "This email domain doesn't appear to accept mail. Please check your email address.",
-      "emailDnsTemporary": "We couldn't check your email domain just now. Please try again.",
-      "emailUndeliverable": "We can't send verification emails to this address. Please use another email address or contact us for help."
+      "emailDnsTemporary": "We couldn't check your email domain just now. Please try again."
     },
     "openSidebar": "Leave a thought",
     "closeSidebar": "Close writing sidebar",

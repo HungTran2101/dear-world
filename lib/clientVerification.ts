@@ -15,7 +15,7 @@ import { ClientHttpError } from "@/lib/clientErrors";
 import { CLIENT_LIMITS } from "@/app/api/client/constant";
 import { EMAIL_CONFIG } from "@/emails/config";
 import { verificationEmail } from "@/emails/verification";
-import { checkClientEmailDeliverability } from "@/lib/clientEmailSuppression";
+import { checkClientEmailDomain } from "@/lib/clientEmailDomain";
 
 const VERIFICATION_EMAIL_TEMPLATE_VERSION = "v3";
 
@@ -25,7 +25,6 @@ const hashToken = (token: string) => createHash("sha256").update(token).digest("
 function assertVerificationAvailable(user: ClientRecord | null): asserts user is ClientRecord {
   if (!user) throw new ClientHttpError(401, "unauthorized");
   if (user.emailVerified) throw new ClientHttpError(409, "alreadyVerified");
-  if (user.verificationEmailBlocked) throw new ClientHttpError(422, "emailUndeliverable");
   const now = new Date();
   if (
     user.verificationLastSentAt &&
@@ -62,7 +61,7 @@ export async function sendClientVerification(userId: string, locale: "en" | "vi"
   const current = await getClientRecord(userId);
   assertVerificationAvailable(current);
   // Không giữ transaction trong lúc chờ DNS; khóa tài khoản và đọc lại điều kiện ngay trước khi dành slot.
-  await checkClientEmailDeliverability(current.email);
+  await checkClientEmailDomain(current.email);
   const slot = await prisma.$transaction(async (tx) => {
     const user = await readClient(tx, userId);
     assertVerificationAvailable(user);

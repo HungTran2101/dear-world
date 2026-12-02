@@ -6,15 +6,13 @@ export type ClientVerificationEmailError =
   | "emailFailed"
   | "emailQuotaExceeded"
   | "emailDomainInvalid"
-  | "emailDnsTemporary"
-  | "emailUndeliverable";
+  | "emailDnsTemporary";
 export interface ClientIdentity {
   id: string;
   email: string;
   status: ClientStatus;
   suspendedUntil: string | null;
   verificationDeadline: string;
-  verificationEmailBlocked: boolean;
   resendAvailableAt: string | null;
   canResend: boolean;
   availability: SubmissionAvailability;

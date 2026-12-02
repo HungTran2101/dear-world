@@ -6,7 +6,7 @@ Visitors can read the map anonymously. A verified client account can publish tho
 
 The sidebar offers registration and sign-in with email and password. Registration validates password confirmation locally. After the form passes local validation, the sidebar obtains a fresh Turnstile token and sends it with the credentials and selected locale. A new account receives a verification link. Opening it shows a localized result, and returning to the map refreshes the account status. Verifying in another browser does not sign that browser in.
 
-During registration, a temporary email-check failure offers Retry. An invalid or undeliverable address offers Edit email. The form keeps the entered credentials in component memory while the user corrects the address. Restricted accounts can sign in to read their status.
+During registration, a temporary DNS check failure offers Retry. An invalid email domain offers Edit email. The form keeps the entered credentials in component memory while the user corrects the address. Restricted accounts can sign in to read their status.
 
 ## Authentication API
 
@@ -23,7 +23,9 @@ Both `register` and `login` require a `captchaToken` for the corresponding Turns
 | POST `verify` | Consume the submitted token and return a success or invalid result. Service failures allow a retry. |
 | POST `logout` | Revoke the current client session. |
 
-Registration and resend send verification emails from `Dear World <no-reply@dearworld.space>` with `support@dearworld.space` as the reply address. The sidebar also opens a draft to support for account appeals and undeliverable verification emails. The addresses come from `emails/config.ts`.
+Registration and resend send verification emails from `Dear World <no-reply@dearworld.space>` with `support@dearworld.space` as the reply address. The sidebar also opens a draft to support for account appeals. The addresses come from `emails/config.ts`.
+
+Registration and resend check the email domain through DNS. Resend manages recipient suppression on its side.
 
 If Resend rejects an email because its daily or monthly quota is exhausted, registration keeps the account and session and returns `201` with `emailErrorCode: "emailQuotaExceeded"`. The resend endpoint returns `503` with the same error code. The service refunds any new verification send it reserved for that request. A retry of a previously reserved send retains its original token and does not use an additional attempt. The resend cooldown still applies.
 

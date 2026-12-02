@@ -582,13 +582,12 @@ export function ClientSidebarContent({
     confirmedResendAt ? Date.parse(confirmedResendAt) : 0,
   );
   const canResend = user?.canResend && notice !== "resendLimit";
-  const verificationView = user?.verificationEmailBlocked ? "email-blocked" : canResend ? "resend" : "resend-limit";
+  const verificationView = canResend ? "resend" : "resend-limit";
   // Trạng thái tải dùng chung khóa để chỉ chuyển cảnh khi kết quả làm đổi màn hình.
   const view = state === "unverified" ? verificationView : user?.status;
   const showFocusRefresh = sidebarOpen && state === "unverified" && refreshingOnFocus;
   const animateView = sidebarOpen && !reducedMotion;
   const statusNotice = state === "unverified" && notice !== "resendLimit" &&
-    !(notice === "emailUndeliverable" && user?.verificationEmailBlocked) &&
     !(notice === "emailSent" && !canResend) ? notice : null;
   return (
     <div className="clientSidebarContent-authViewport">
@@ -701,9 +700,7 @@ export function ClientSidebarContent({
                   {state === "unverified" && (
                     <>
                       <small>{t("verificationDeadline")}</small>
-                      {user.verificationEmailBlocked ? (
-                        <small>{t("errors.emailUndeliverable")}</small>
-                      ) : canResend ? (
+                      {canResend ? (
                         <ResendButton
                           key={resendDeadline}
                           deadline={resendDeadline}
@@ -721,11 +718,6 @@ export function ClientSidebarContent({
                         >
                           {t("sendLimit")}
                         </Badge>
-                      )}
-                      {(user.verificationEmailBlocked || statusNotice === "emailUndeliverable") && (
-                        <GlassButton asChild>
-                          <a href={`mailto:${EMAIL_CONFIG.support}`}>{t("contact")}</a>
-                        </GlassButton>
                       )}
                       <button
                         type="button"

@@ -7,11 +7,7 @@ import { ClientHttpError } from "@/lib/clientErrors";
 import type { ThoughtContentCheck } from "@/lib/contentFilter";
 import { CLIENT_LIMITS } from "@/app/api/client/constant";
 import type { ClientIdentity, ClientStatus } from "@/services/client-auth/types";
-import {
-  isClientEmailSuppressed,
-  assertClientEmailNotSuppressed,
-  checkClientEmailDeliverability,
-} from "@/lib/clientEmailSuppression";
+import { checkClientEmailDomain } from "@/lib/clientEmailDomain";
 import {
   checkRegistrationAllowance,
   withRegistrationAllowance,
@@ -65,12 +61,10 @@ export async function readClient(tx: Prisma.TransactionClient, id: string, at?: 
         select: { id: true },
       })
     : null;
-  const verificationEmailBlocked = !user.emailVerified && await isClientEmailSuppressed(user.email, tx);
-  return { ...user, hasPendingVerification: Boolean(pending), verificationEmailBlocked };
+  return { ...user, hasPendingVerification: Boolean(pending) };
 }
 export type ClientRecord = Prisma.UserGetPayload<{ include: { submissionLimit: true } }> & {
   hasPendingVerification?: boolean;
-  verificationEmailBlocked?: boolean;
 };
 export function clientIdentity(user: ClientRecord, now = new Date()): ClientIdentity {
   const limit = user.submissionLimit;
@@ -92,7 +86,6 @@ export function clientIdentity(user: ClientRecord, now = new Date()): ClientIden
     status: user.clientStatus,
     suspendedUntil: user.suspendedUntil?.toISOString() ?? null,
     verificationDeadline: verificationDeadline(user).toISOString(),
-    verificationEmailBlocked: Boolean(user.verificationEmailBlocked),
     resendAvailableAt: user.verificationLastSentAt
       ? new Date(
           user.verificationLastSentAt.getTime() + CLIENT_LIMITS.RESEND_COOLDOWN_MS,
@@ -100,7 +93,6 @@ export function clientIdentity(user: ClientRecord, now = new Date()): ClientIden
       : null,
     canResend:
       !user.emailVerified &&
-      !user.verificationEmailBlocked &&
       (user.verificationSendCount < CLIENT_LIMITS.VERIFICATION_SEND_SLOTS ||
         Boolean(user.hasPendingVerification)),
     availability: dailyLimit ? "daily-limit" : availableAt ? "cooldown" : "ready",
@@ -135,7 +127,7 @@ export async function createClientAccount(
   if (existing && (existing.kind !== "client" || (await getClientRecord(existing.id))))
     throw new ClientHttpError(409, "emailExists");
   // Chỉ đăng ký công khai cần kiểm tra trước khi hash mật khẩu/tạo tài khoản; CMS giữ luồng quản trị riêng.
-  if (registration) await checkClientEmailDeliverability(normalized);
+  if (registration) await checkClientEmailDomain(normalized);
   const password = await hashPassword(plainPassword);
   const insert = async (tx: Prisma.TransactionClient) => {
     const duplicate = await tx.user.findFirst({
@@ -143,7 +135,6 @@ export async function createClientAccount(
       select: { id: true },
     });
     if (duplicate) throw new ClientHttpError(409, "emailExists");
-    if (registration) await assertClientEmailNotSuppressed(normalized, tx);
     const id = randomUUID();
     return tx.user.create({
       data: {

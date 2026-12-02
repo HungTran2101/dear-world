@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     } catch (error) {
       emailError = true;
       emailErrorCode = error instanceof ClientHttpError &&
-        ["emailDomainInvalid", "emailDnsTemporary", "emailUndeliverable", "emailQuotaExceeded"].includes(error.code)
+        ["emailDomainInvalid", "emailDnsTemporary", "emailQuotaExceeded"].includes(error.code)
         ? error.code as ClientVerificationEmailError : "emailFailed";
     }
     const current = await getClientRecord(user.id);
