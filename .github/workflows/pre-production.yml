@@ -40,6 +40,9 @@ jobs:
           pnpm exec tsc --noEmit
       - name: Build and smoke test the local image
         run: |
+          BETTER_AUTH_SECRET="$(openssl rand -hex 32)"
+          CLIENT_AUTH_SECRET="$(openssl rand -hex 32)"
+          export BETTER_AUTH_SECRET CLIENT_AUTH_SECRET
           docker compose -p "$DOCKER_COMPOSE_PROJECT" build app tools
           docker compose -p "$DOCKER_COMPOSE_PROJECT" up -d --wait db
           docker compose -p "$DOCKER_COMPOSE_PROJECT" run --rm --no-deps tools pnpm db:push
@@ -139,6 +142,9 @@ jobs:
           docker pull --platform "$TARGET_PLATFORM" "$DEAR_WORLD_IMAGE"
       - name: Initialize the test database and run the pulled image
         run: |
+          BETTER_AUTH_SECRET="$(openssl rand -hex 32)"
+          CLIENT_AUTH_SECRET="$(openssl rand -hex 32)"
+          export BETTER_AUTH_SECRET CLIENT_AUTH_SECRET
           docker compose -p "$DOCKER_COMPOSE_PROJECT" build tools
           docker compose -p "$DOCKER_COMPOSE_PROJECT" up -d --wait db
           docker compose -p "$DOCKER_COMPOSE_PROJECT" run --rm --no-deps tools pnpm db:push
