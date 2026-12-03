@@ -93,8 +93,9 @@ Copy `.env.example` to the appropriate `.env.development` configuration and set 
 database URL, independent CMS/client auth secrets, Resend API key, Turnstile keys,
 and application origin. Apply the schema with `pnpm db:push`, then run
 `pnpm prisma:generate`. Schema files are the development source of truth; migration
-files and reset flows are not used. Run `pnpm cms:seed` only with the intended bootstrap
-password configured. Run `pnpm dev` to start the app and open the URL printed by
+files and reset flows are not used. Set `CMS_INITIAL_ADMIN_PASSWORD` to the desired
+password before running `pnpm cms:seed` to create or update the system admin. Run
+`pnpm dev` to start the app and open the URL printed by
 Next.js in your default browser. Set `DEV_OPEN=0` to skip opening the browser.
 
 To reuse an existing tab, set `DEV_BROWSER_DEBUG_PORT` to the local debugging port
@@ -182,7 +183,8 @@ with a test inbox you control, verify that the email shows the logo and banner,
 open its localhost verification link in the same browser, then sign out and back
 in. Check that the account remains verified after reload.
 
-Set `CMS_INITIAL_ADMIN_PASSWORD` for the test database and seed it with
+Set `CMS_INITIAL_ADMIN_PASSWORD` to the desired password for the system admin in
+the test database. Create the account or update its password with
 `docker compose --env-file .env.docker run --rm --no-deps tools pnpm cms:seed`.
 Sign in as `admin` at `/cms/login` and confirm the CMS opens with its own session.
 The VPS deployment will use a build configured for its own origin and widget.
