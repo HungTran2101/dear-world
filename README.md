@@ -147,12 +147,18 @@ build time. This workflow builds with `http://localhost:3000` as the app URL.
 The database, auth secrets, Turnstile secret and Resend key are supplied when
 running the stack.
 
-PRs targeting `pre-production` run lint, type checks and a container smoke test.
-Every push to `pre-production`, including a merge, runs those checks, publishes
-`ghcr.io/hungtran2101/dear-world:sha-<commit>`, and tests the published digest on
-both Linux architectures. The workflow uses its built-in `GITHUB_TOKEN` to
-publish, then pulls the image anonymously for verification. The run summary shows
-the image reference by digest and the verification results.
+PRs targeting `pre-production` run lint, type checks and an `amd64` container
+smoke test. On a push to `pre-production`, including a merge, the workflow runs
+lint and type checks before building and smoke testing `amd64` and `arm64` in
+parallel on native runners. Each successful build is copied to GHCR by digest
+using the built-in `GITHUB_TOKEN`. These digests can be pulled from the public
+package as soon as they are uploaded.
+
+After both builds pass, the workflow creates
+`ghcr.io/hungtran2101/dear-world:sha-<commit>` from the tested manifests. The
+final jobs check that the tag resolves to the expected digest and pull it
+anonymously on both architectures. The run summary shows the image reference by
+digest and the verification results.
 
 Set `DEAR_WORLD_IMAGE` in `.env.docker` to the verified
 `ghcr.io/hungtran2101/dear-world@sha256:<digest>` reference from the workflow
