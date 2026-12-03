@@ -21,7 +21,16 @@ async function main() {
       if (existing) {
         if (!existing.isSystem || existing.kind !== "cms")
           throw new Error("Username admin is already occupied by a non-system account.");
-        return "CMS admin already exists; credentials were preserved.";
+        const { count } = await tx.account.updateMany({
+          where: { userId: existing.id, providerId: "credential" },
+          data: { password },
+        });
+        if (count === 0) {
+          await tx.account.create({
+            data: { userId: existing.id, accountId: existing.id, providerId: "credential", password },
+          });
+        }
+        return "CMS admin password updated.";
       }
       const role = await tx.cmsRole.create({
         data: {
