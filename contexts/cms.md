@@ -6,7 +6,7 @@ Dear World’s CMS is the internal workspace for reviewing thoughts, managing cl
 
 Staff sign in with a username and password. Protected pages validate the CMS session on the server before rendering. APIs independently check the active account and its current permissions. Effective scopes combine the account’s roles. System accounts and roles are protected from ordinary administration.
 
-For the [pre-production Docker smoke test](../README.md#verify-sign-in-and-email), run `cms:seed` with the Compose `tools` service. It creates the system `admin` on first run and updates its password from `CMS_INITIAL_ADMIN_PASSWORD` on subsequent runs. The local proxy supplies `X-Real-IP` and CMS sign-in uses the localhost Turnstile widget.
+For the [pre-production Docker sign-in test](../README.md#verify-sign-in-and-email), run `cms:seed` with the Compose `tools` service. It uses `DATABASE_URL` from `.env.docker` to reach the same Neon `pre-production` branch as the app. It creates the system `admin` on first run and updates its password from `CMS_INITIAL_ADMIN_PASSWORD` on subsequent runs. The local proxy supplies `X-Real-IP` and CMS sign-in uses the localhost Turnstile widget.
 
 `services/constant.ts` defines page paths. `services/permission.ts` defines permission keys, module actions, protected-route rules and landing priority. Each protected page uses `createProtectedPage` and receives its resolved permissions. The sidebar and action controls use those same rules. The landing order is Dashboard, Submissions, Content filters, Client users, Accounts, then Roles. Staff without access to any module see the no-access state.
 

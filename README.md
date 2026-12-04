@@ -115,25 +115,25 @@ server instances. See [client authentication](contexts/client-auth.md) and
 
 On Windows, start Docker Desktop in Linux containers mode and check that
 `docker version` shows a Linux server. Copy `.env.docker.example` to `.env.docker`.
-Generate three distinct hex strings for the PostgreSQL password and the two auth
-secrets. `node -p "require('node:crypto').randomBytes(32).toString('hex')"` generates
-one value per run. Compose uses a dedicated PostgreSQL database on its internal
-network and constructs `DATABASE_URL` from the PostgreSQL password.
+Set `DATABASE_URL` to the full direct connection URL from the Neon `pre-production`
+branch. Turn off Connection pooling in the Connect dialog and keep the TLS
+parameters. Compose passes the URL to `app` and `tools` at runtime, and `tools`
+uses the direct connection for `db:push`. Generate distinct values for both auth secrets.
+`node -p "require('node:crypto').randomBytes(32).toString('hex')"` generates one per run.
 
 ### Build and run locally
 
 ```sh
 docker compose --env-file .env.docker build app tools
-docker compose --env-file .env.docker up -d --wait db
-docker compose --env-file .env.docker run --rm --no-deps tools pnpm db:push
+docker compose --env-file .env.docker run --rm tools pnpm db:push
 docker compose --env-file .env.docker up -d --wait --no-build proxy
 node scripts/smoke-container.mjs
 ```
 
 Open `http://localhost:3000`. The local proxy forwards the client IP used by the
-public and CMS sign-in limits. `docker compose --env-file .env.docker down` stops
-the stack and keeps its PostgreSQL volume. With Docker Desktop running, use
-`docker compose --env-file .env.docker logs app proxy db` for startup errors.
+public and CMS sign-in limits. Stop the stack with
+`docker compose --env-file .env.docker down` or check startup errors with
+`docker compose --env-file .env.docker logs app proxy`.
 
 ### Publish and pull from GHCR
 
@@ -148,12 +148,17 @@ build time. This workflow builds with `http://localhost:3000` as the app URL.
 The database, auth secrets, Turnstile secret and Resend key are supplied when
 running the stack.
 
-PRs targeting `pre-production` run lint, type checks and an `amd64` container
-smoke test. On a push to `pre-production`, including a merge, the workflow runs
-lint and type checks before building and smoke testing `amd64` and `arm64` in
-parallel on native runners. Each successful build is copied to GHCR by digest
-using the built-in `GITHUB_TOKEN`. These digests can be pulled from the public
-package as soon as they are uploaded.
+Set the GitHub Actions repository secret `PRE_PRODUCTION_DATABASE_URL` to the
+pooled connection URL for the Neon `pre-production` branch. The smoke test passes
+it to the container at runtime. Use the direct URL in `.env.docker` with the
+`tools` command above to apply schema changes before pushing a build that needs them.
+
+PRs targeting `pre-production` run lint and type checks. On a push to
+`pre-production`, including a merge, the workflow runs those checks, then builds
+and smoke tests the `amd64` and `arm64` images in parallel on native runners. Each
+image is smoke tested once by digest against the configured Neon branch with its
+existing schema, then copied to GHCR using the built-in `GITHUB_TOKEN`. These
+digests can be pulled from the public package as soon as they are uploaded.
 
 After both builds pass, the workflow creates
 `ghcr.io/hungtran2101/dear-world:sha-<commit>` from the tested manifests. The
@@ -167,12 +172,18 @@ summary, then run:
 
 ```sh
 docker pull "ghcr.io/hungtran2101/dear-world@sha256:<digest>"
-docker compose --env-file .env.docker build tools
-docker compose --env-file .env.docker up -d --wait db
-docker compose --env-file .env.docker run --rm --no-deps tools pnpm db:push
 docker compose --env-file .env.docker up -d --wait --no-build proxy
-node scripts/smoke-container.mjs
 ```
+
+After starting the published image, query the public thought API through the
+running app. Use the deployed origin when checking a remote host.
+
+```sh
+curl --fail --silent --show-error --max-time 15 \
+  'http://localhost:3000/api/submissions?west=0&south=0&east=1&north=1'
+```
+
+Expect HTTP 200 with a JSON array. An empty array is valid for this viewport.
 
 ### Verify sign-in and email
 
@@ -184,8 +195,9 @@ open its localhost verification link in the same browser, then sign out and back
 in. Check that the account remains verified after reload.
 
 Set `CMS_INITIAL_ADMIN_PASSWORD` to the desired password for the system admin in
-the test database. Create the account or update its password with
-`docker compose --env-file .env.docker run --rm --no-deps tools pnpm cms:seed`.
+the Neon `pre-production` database. Build the tools image with
+`docker compose --env-file .env.docker build tools`, then create the account or
+update its password with `docker compose --env-file .env.docker run --rm tools pnpm cms:seed`.
 Sign in as `admin` at `/cms/login` and confirm the CMS opens with its own session.
 The VPS deployment will use a build configured for its own origin and widget.
 
