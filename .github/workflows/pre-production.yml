@@ -14,7 +14,6 @@ defaults:
     shell: bash
 
 env:
-  POSTGRES_PASSWORD: ci_dear_world
   COMPOSE_PROJECT_NAME: dear-world-ci
 
 jobs:
@@ -52,37 +51,6 @@ jobs:
           pnpm exec stylelint '**/*.scss'
           pnpm exec next typegen
           pnpm exec tsc --noEmit
-
-  smoke-pr:
-    name: Smoke test pull request (linux/amd64)
-    if: github.event_name == 'pull_request'
-    needs: checks
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: '24'
-      - name: Build the PR images
-        run: docker compose build app tools
-      - name: Smoke test with PostgreSQL
-        run: |
-          BETTER_AUTH_SECRET="$(openssl rand -hex 32)"
-          CLIENT_AUTH_SECRET="$(openssl rand -hex 32)"
-          export BETTER_AUTH_SECRET CLIENT_AUTH_SECRET
-          docker compose up -d --wait db
-          docker compose run --rm --no-deps tools pnpm db:push
-          docker compose up -d --wait --no-build proxy
-          node scripts/smoke-container.mjs
-      - name: Print container logs on failure
-        if: failure()
-        run: docker compose logs --no-color
-      - name: Stop the smoke test stack
-        if: always()
-        run: docker compose down
 
   build-and-test:
     name: Build and smoke test (linux/${{ matrix.arch }})
@@ -145,18 +113,30 @@ jobs:
             org.opencontainers.image.revision=${{ github.sha }}
           cache-from: type=gha,scope=pre-production-${{ matrix.arch }}
           cache-to: type=gha,scope=pre-production-${{ matrix.arch }},mode=max,ignore-error=true
-      - name: Smoke test the candidate by digest
+      - name: Pull the candidate by digest
         env:
-          BUILDER_NAME: ${{ steps.builder.outputs.name }}
+          DEAR_WORLD_IMAGE: ${{ env.LOCAL_IMAGE }}@${{ steps.candidate.outputs.digest }}
+        run: docker pull --platform "linux/$TARGET_ARCH" "$DEAR_WORLD_IMAGE"
+      - name: Smoke test the candidate with Neon
+        env:
+          DATABASE_URL: ${{ secrets.PRE_PRODUCTION_DATABASE_URL }}
           DEAR_WORLD_IMAGE: ${{ env.LOCAL_IMAGE }}@${{ steps.candidate.outputs.digest }}
         run: |
-          docker pull --platform "linux/$TARGET_ARCH" "$DEAR_WORLD_IMAGE"
-          docker compose build --builder "$BUILDER_NAME" tools
+          if [[ -z "$DATABASE_URL" ]]; then
+            echo '::error::Set PRE_PRODUCTION_DATABASE_URL to the Neon pre-production connection URL in GitHub Actions secrets.'
+            exit 1
+          fi
           BETTER_AUTH_SECRET="$(openssl rand -hex 32)"
           CLIENT_AUTH_SECRET="$(openssl rand -hex 32)"
           export BETTER_AUTH_SECRET CLIENT_AUTH_SECRET
-          docker compose up -d --wait db
-          docker compose run --rm --no-deps tools pnpm db:push
+          cleanup() {
+            if (( $? != 0 )); then
+              docker compose logs --no-color || true
+            fi
+            docker compose down
+          }
+          trap cleanup EXIT
+          # Dùng schema hiện có để các job kiểm thử song song trên cùng nhánh Neon.
           docker compose up -d --wait --no-build proxy
           node scripts/smoke-container.mjs
       - name: Install Skopeo
@@ -195,12 +175,6 @@ jobs:
           if-no-files-found: error
           overwrite: true
           retention-days: 7
-      - name: Print container logs on failure
-        if: failure()
-        run: docker compose logs --no-color
-      - name: Stop the smoke test stack
-        if: always()
-        run: docker compose down
 
   publish:
     name: Publish the multi-platform tag

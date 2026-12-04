@@ -1,22 +1,8 @@
 name: dear-world
 
-x-database-url: &database-url postgresql://dear_world:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.docker}@db:5432/dear_world
+x-database-url: &database-url ${DATABASE_URL:?Set DATABASE_URL in .env.docker or the environment}
 
 services:
-  db:
-    image: postgres:17-bookworm
-    environment:
-      POSTGRES_DB: dear_world
-      POSTGRES_USER: dear_world
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.docker}
-    volumes:
-      - postgres-data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "dear_world", "-d", "dear_world"]
-      interval: 2s
-      timeout: 3s
-      retries: 30
-
   tools:
     profiles: [tools]
     build:
@@ -25,9 +11,6 @@ services:
     environment:
       DATABASE_URL: *database-url
       CMS_INITIAL_ADMIN_PASSWORD: ${CMS_INITIAL_ADMIN_PASSWORD:-}
-    depends_on:
-      db:
-        condition: service_healthy
 
   app:
     image: ${DEAR_WORLD_IMAGE:-dear-world:local}
@@ -46,9 +29,6 @@ services:
       TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       TZ: ${TZ:-Asia/Ho_Chi_Minh}
-    depends_on:
-      db:
-        condition: service_healthy
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(({ ok }) => process.exit(ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 5s
@@ -65,6 +45,3 @@ services:
     depends_on:
       app:
         condition: service_healthy
-
-volumes:
-  postgres-data:
