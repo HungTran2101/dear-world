@@ -17,7 +17,9 @@
 @use "../components/ThoughtModal";
 @use "../components/Title";
 @use "../components/Toolbar";
+@use "../components/shared/AnimatedCheck";
 @use "../components/shared/ErrorModal";
+@use "../components/shared/FloatingNotification";
 @use "../components/shared/LoadingDots";
 @use "../components/shared/MapLoading";
 @use "../components/shared/Skeleton";

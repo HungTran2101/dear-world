@@ -1,4 +1,7 @@
 {
+  "common": {
+    "close": "Close notification"
+  },
   "meta": {
     "title": "Dear World",
     "description": "A world of moments, one quiet thought at a time. Leave anonymous words in places that matter to you."
@@ -204,14 +207,14 @@
     "validationPassword": "Use a password between 8 and 128 characters.",
     "validationPasswordMatch": "Passwords must match.",
     "unverifiedTitle": "One small step before you begin",
-    "unverifiedBody": "We just sent a verification email. Check your email for our verification link.",
+    "unverifiedBody": "To continue, open the verification link in the inbox for <address>{email}</address>.",
     "verificationDeadline": "Please verify your account within seven days of registration, or it will be deleted.",
     "resend": "Send the link again",
     "resendSending": "Sending the verification link",
     "resendWaiting": "Waiting to send the link again",
     "alreadyVerified": "Already verified? Click here",
     "sendLimit": "Verification email limit reached. You can still use a link already in your inbox until your account's verification deadline.",
-    "emailSent": "A verification link is on its way. Take a look in your inbox or spam folder.",
+    "emailSent": "A verification link has been sent. Take a look in your inbox or spam folder.",
     "cooldownTitle": "Let this moment settle",
     "cooldownBody": "Your thought has found its place. Pause for a little while before leaving another.",
     "cooldownDraftBody": "Take a little pause before leaving another thought.",

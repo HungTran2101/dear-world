@@ -16,6 +16,7 @@ import { changeCmsPassword } from "@/services/cms/auth";
 import { Header } from "@/components/shared/Header";
 import { CmsPageContent } from "@/components/shared/CmsPageContent";
 import { Breadcrumbs } from "@/components/shared/Breadcrumbs";
+import { FloatingNotification } from "@/components/shared/FloatingNotification";
 import { applyFormError, ErrorNotice, useCmsText } from "@/components/shared/Forms";
 
 export function ChangePasswordPage() {
@@ -55,6 +56,10 @@ export function ChangePasswordPage() {
 
   return (
     <>
+      <FloatingNotification
+        content={success ? t("account.passwordChanged") : null}
+        closeIcon
+      />
       <Header
         title={t("nav.changePassword")}
         onBack={() => router.push(ROUTE_PATHS.PROFILE)}
@@ -86,11 +91,6 @@ export function ChangePasswordPage() {
           })}
         >
           {Boolean(error) && <ErrorNotice error={error} />}
-          {success && (
-            <p className="cms-notice" role="status">
-              {t("account.passwordChanged")}
-            </p>
-          )}
           <fieldset disabled={isSubmitting}>
             <Field className="cms-field" data-invalid={Boolean(errors.currentPassword?.message)}>
               <FieldLabel htmlFor="cms-current-password" required>{t("account.currentPassword")}</FieldLabel>
