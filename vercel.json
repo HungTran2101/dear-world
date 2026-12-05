@@ -10,6 +10,12 @@
       "schedule": "*/15 * * * *",
       "path": "/api/internal/moderation/safeguard",
       "requestMethod": "POST"
+    },
+    "cleanup-client-users": {
+      "schedule": "0 3 * * *",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "path": "/api/internal/client-users/cleanup",
+      "requestMethod": "POST"
     }
   }
 }

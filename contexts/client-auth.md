@@ -29,6 +29,10 @@ Registration and resend check the email domain through DNS. Resend manages recip
 
 If Resend rejects an email because its daily or monthly quota is exhausted, registration keeps the account and session and returns `201` with `emailErrorCode: "emailQuotaExceeded"`. The resend endpoint returns `503` with the same error code. The service refunds any new verification send it reserved for that request. A retry of a previously reserved send uses the current template and retains its original token, send attempt and Resend idempotency key. The resend cooldown still applies.
 
+## Expired account cleanup
+
+An unverified account and its verification link expire 7 days after the account was created. Vercel Schedules calls `POST /api/internal/client-users/cleanup` once a day at 03:00 `Asia/Ho_Chi_Minh`, subject to the scheduling window. The route checks `CRON_SECRET` before removing expired unverified client accounts, expired client verification records, and expired authentication IP limits for IPs that are no longer blocked. The run logs the number of client accounts removed. Run `pnpm client-users:cleanup` for manual execution.
+
 ## Thought submission limits
 
 `POST /api/submissions` enforces a five-minute cooldown and a maximum of three thoughts per hosting day. A rejected submission returns `429`, the `cooldown` or `daily-limit` code, an ISO `retryAt` and the `Retry-After` header. The sidebar switches from the form to the corresponding pause state and refreshes the session at the deadline. Tabs already editing may learn about a new limit on their next submission attempt.
