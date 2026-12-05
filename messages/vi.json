@@ -1,4 +1,7 @@
 {
+  "common": {
+    "close": "Đóng thông báo"
+  },
   "meta": {
     "title": "Dear World",
     "description": "Một thế giới của những khoảnh khắc và tâm tư. Gửi những lời ẩn danh đến nơi có ý nghĩa với bạn."
@@ -204,14 +207,14 @@
     "validationPassword": "Dùng mật khẩu từ 8 đến 128 ký tự.",
     "validationPasswordMatch": "Mật khẩu xác nhận chưa khớp.",
     "unverifiedTitle": "Một bước nhỏ trước khi bắt đầu",
-    "unverifiedBody": "Tụi mình đã gửi một mail xác minh đến email của bạn. Hãy mở mail và nhấn vào liên kết xác minh để tiếp tục nhé.",
+    "unverifiedBody": "Hãy mở liên kết xác minh trong hộp thư <address>{email}</address> để tiếp tục nhé.",
     "verificationDeadline": "Vui lòng xác minh tài khoản trong vòng bảy ngày kể từ khi đăng ký, nếu không tài khoản sẽ bị xóa.",
     "resend": "Gửi lại liên kết",
     "resendSending": "Đang gửi liên kết xác minh",
     "resendWaiting": "Chờ để gửi lại liên kết",
     "alreadyVerified": "Đã xác minh? Nhấn vào đây",
     "sendLimit": "Đã đạt giới hạn gửi mail xác thực của tài khoản này. Bạn vẫn có thể dùng liên kết trong hộp thư trước hạn xác minh của tài khoản.",
-    "emailSent": "Thư xác minh đang trên đường đến. Hãy kiểm tra cả hộp thư đến và thư rác nhé.",
+    "emailSent": "Thư đã gửi. Hãy kiểm tra cả hộp thư đến và thư rác nhé.",
     "cooldownTitle": "Để khoảnh khắc này lắng lại",
     "cooldownBody": "Suy nghĩ của bạn đã tìm được chỗ của mình. Hãy nghỉ ngơi một chút trước khi gửi thêm tâm tư khác.",
     "cooldownDraftBody": "Hãy nghỉ ngơi một chút trước khi gửi thêm tâm tư khác.",

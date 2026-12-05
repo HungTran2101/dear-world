@@ -3,6 +3,7 @@
 import { RUNTIME_ERROR_STATUS, submissionHistoryKey } from "@/services/constant";
 import { useError } from "@/components/shared/ErrorProvider";
 import { ContentMatchList } from "@/components/shared/ContentMatchList";
+import { FloatingNotification } from "@/components/shared/FloatingNotification";
 import { useClientSession } from "@/components/ClientSession";
 import type { SubmissionDraftControls } from "@/hooks/useSubmissionDraft";
 import thoughtBubbleImg from "@/public/assets/thought-note.webp";
@@ -398,6 +399,20 @@ export default function SubmissionForm({
           waiting={isWaiting}
         />
       )}
+      <FloatingNotification
+        placement="bottom"
+        duration={0}
+        content={flight && isWaiting ? (
+          <>
+            {t("sendingThought")}
+            <span className="submissionFlight-dots" aria-hidden="true">
+              <span>.</span>
+              <span>.</span>
+              <span>.</span>
+            </span>
+          </>
+        ) : null}
+      />
       <Dialog.Root
         open={invalidContent.open}
         onOpenChange={(open) => setInvalidContent((current) => ({ ...current, open }))}

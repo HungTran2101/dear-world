@@ -98,7 +98,7 @@ export async function sendClientVerification(userId: string, locale: "en" | "vi"
   const savedLocale = slot.record.identifier.split(":").at(-2) === "vi" ? "vi" : "en";
   let response: Response;
   try {
-    const mail = await verificationEmail(
+    const mail = verificationEmail(
       tokenFor(slot.record.id),
       savedLocale,
       process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",

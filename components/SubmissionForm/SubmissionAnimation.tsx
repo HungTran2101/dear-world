@@ -1,10 +1,7 @@
 "use client";
 
 import thoughtBubbleImg from "@/public/assets/thought-note.webp";
-import { RefractiveGlass } from "@/components/ui/refractive-glass";
 import type { ScreenPoint } from "@/store/useSubmissionMapStore";
-import { AnimatePresence, motion } from "framer-motion";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
@@ -26,7 +23,6 @@ const PEAK_PROGRESS = 0.2;
 const ANIMATE_DURATION = 1500
 
 export default function SubmissionAnimation({ origin, getDestination, subscribeToResize, onArrival, waiting }: SubmissionAnimationProps) {
-  const t = useTranslations("submission");
   const bubbleRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -87,39 +83,16 @@ export default function SubmissionAnimation({ origin, getDestination, subscribeT
   }, [origin, getDestination, subscribeToResize, onArrival]);
 
   return createPortal(
-    <>
-      <div ref={bubbleRef} className="submissionFlight" aria-hidden="true">
-        <Image
-          src={thoughtBubbleImg}
-          alt=""
-          loading="eager"
-          width={BUBBLE_WIDTH}
-          height={BUBBLE_HEIGHT}
-          className={waiting ? "submissionFlight-bubble is-waiting" : "submissionFlight-bubble"}
-        />
-      </div>
-      <AnimatePresence>
-        {waiting && (
-          <RefractiveGlass>
-            <motion.div
-              className="submissionFlight-notification"
-              role="status"
-              initial={{ y: "calc(100% + 2rem)", opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: "calc(100% + 2rem)", opacity: 0 }}
-              transition={{ duration: 0.3 }}
-            >
-              <span>{t("sendingThought")}</span>
-              <span className="submissionFlight-dots" aria-hidden="true">
-                <span>.</span>
-                <span>.</span>
-                <span>.</span>
-              </span>
-            </motion.div>
-          </RefractiveGlass>
-        )}
-      </AnimatePresence>
-    </>,
+    <div ref={bubbleRef} className="submissionFlight" aria-hidden="true">
+      <Image
+        src={thoughtBubbleImg}
+        alt=""
+        loading="eager"
+        width={BUBBLE_WIDTH}
+        height={BUBBLE_HEIGHT}
+        className={waiting ? "submissionFlight-bubble is-waiting" : "submissionFlight-bubble"}
+      />
+    </div>,
     document.body,
   );
 }

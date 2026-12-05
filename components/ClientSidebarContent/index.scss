@@ -107,6 +107,27 @@
     }
   }
 
+  &-verificationEmail {
+    overflow-wrap: anywhere;
+    font-weight: 500;
+  }
+
+  &-resendNotification {
+    --animated-check-size: 1.5rem;
+
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+
+    > svg {
+      flex: none;
+      width: 1.25rem;
+      height: 1.25rem;
+      color: var(--primary-color-dark);
+      stroke-width: 1.5;
+    }
+  }
+
   &-guidance {
     display: flex;
     flex-direction: column;

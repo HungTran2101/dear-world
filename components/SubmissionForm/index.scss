@@ -128,32 +128,6 @@
     }
   }
 
-  &-notification {
-    position: fixed;
-    z-index: 51;
-    right: 1rem;
-    bottom: max(1.5rem, env(safe-area-inset-bottom));
-    left: 1rem;
-    width: fit-content;
-    max-width: calc(100% - 2rem);
-    margin: 0 auto;
-    padding: 0.875rem 1.25rem;
-    border-radius: 1rem;
-    color: var(--color-text);
-    font-size: 0.875rem;
-    text-align: center;
-    pointer-events: none;
-
-    // Lọc trên chính thông báo để opacity khi xuất hiện/biến mất không chặn nền bản đồ.
-    &[data-refractive-glass='active'] {
-      backdrop-filter: var(--refraction-filter) saturate(1.08);
-
-      &::after {
-        backdrop-filter: none;
-      }
-    }
-  }
-
   &-dots {
     white-space: nowrap;
     font-size: 1.75rem;

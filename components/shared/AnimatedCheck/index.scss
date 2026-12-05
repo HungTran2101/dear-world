@@ -1,0 +1,49 @@
+.animatedCheck {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: var(--animated-check-size, 3.75rem);
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: #dff5e7;
+  color: #176b4b;
+
+  &-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    stroke: #6bbf9f;
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  &-mark {
+    width: 73.333%;
+    height: auto;
+    stroke-width: 2.5;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: email-verify-success-appear 180ms ease-out both;
+
+    &-ring circle,
+    &-mark path {
+      animation-duration: 600ms;
+      animation-timing-function: ease-out;
+      animation-delay: 80ms;
+      animation-fill-mode: both;
+    }
+
+    &-ring circle {
+      stroke-dasharray: 1;
+      animation-name: email-verify-success-ring;
+    }
+
+    &-mark path {
+      stroke-dasharray: 24;
+      animation-name: email-verify-success-check;
+    }
+  }
+}

@@ -1,0 +1,65 @@
+.floatingNotification {
+  &[data-refractive-glass] {
+    position: fixed;
+    z-index: 51;
+    right: 1rem;
+    left: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: fit-content;
+    max-width: calc(100% - 2rem);
+    margin-inline: auto;
+    padding: 0.875rem 1.25rem;
+    border-radius: var(--radius-lg);
+    background-color: color-mix(in srgb, var(--color-surface) 75%, transparent);
+    color: var(--color-text);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    pointer-events: none;
+  }
+
+  &[data-placement='top'] {
+    top: max(1.5rem, env(safe-area-inset-top));
+  }
+
+  &[data-placement='bottom'] {
+    bottom: max(1.5rem, env(safe-area-inset-bottom));
+  }
+
+  // Lọc trên chính thông báo để hiệu ứng mờ dần vẫn lấy được nền phía sau.
+  &[data-refractive-glass='active'] {
+    backdrop-filter: var(--refraction-filter) saturate(1.08);
+
+    &::after {
+      backdrop-filter: none;
+    }
+  }
+
+  &-content {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &-close {
+    display: inline-grid;
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-inline-start: auto;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--color-text);
+    cursor: pointer;
+    pointer-events: auto;
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--color-text) 10%, transparent);
+    }
+
+    &:focus-visible {
+      outline: 2px solid currentcolor;
+      outline-offset: 2px;
+    }
+  }
+}

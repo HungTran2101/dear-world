@@ -23,7 +23,7 @@ Both `register` and `login` require a `captchaToken` for the corresponding Turns
 | POST `verify` | Consume the submitted token and return a success or invalid result. Service failures allow a retry. |
 | POST `logout` | Revoke the current client session. |
 
-Registration and resend send verification emails from `Dear World <no-reply@dearworld.space>` with `support@dearworld.space` as the reply address. The English and Vietnamese templates embed the logo and [Dear World banner](branding.md#brand-assets) as inline attachments so mail clients can display them without reaching the app origin. Verification links still use the configured app origin. The sidebar also opens a draft to support for account appeals. The addresses come from `emails/config.ts`.
+Registration and resend send verification emails from `Dear World <no-reply@dearworld.space>` with `support@dearworld.space` as the reply address. The English and Vietnamese templates load the logo and [Dear World banner](branding.md#brand-assets) from public HTTPS URLs on `dearworld.space`. Verification links use the configured app origin. The sidebar also opens a draft to support for account appeals. The email addresses and image origin come from `emails/config.ts`.
 
 Registration and resend check the email domain through DNS. Resend manages recipient suppression on its side.
 

@@ -9,13 +9,15 @@ import { useForm } from "react-hook-form";
 import { useStore } from "zustand";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { MailCheck, Pause, ShieldAlert, Eye, EyeOff } from "lucide-react";
+import { Mail, MailCheck, MailX, Pause, ShieldAlert, Eye, EyeOff } from "lucide-react";
 import { useClientSession } from "@/components/ClientSession";
 import { Turnstile } from "@/components/Turnstile";
 import SubmissionForm from "@/components/SubmissionForm";
 import ThoughtGuidelines from "@/components/ThoughtGuidelines";
 import { GlassButton } from "@/components/ui/glass-button";
 import { Badge } from "@/components/ui/badge";
+import { AnimatedCheck } from "@/components/shared/AnimatedCheck";
+import { FloatingNotification } from "@/components/shared/FloatingNotification";
 import { LoadingDots } from "@/components/shared/LoadingDots";
 import {
   loginClient,
@@ -32,6 +34,7 @@ import { useCountdown } from "@/hooks/useDeadline";
 import { useSubmissionDraft, type SubmissionDraftControls } from "@/hooks/useSubmissionDraft";
 
 const AUTH_SLIDE_DURATION_SECONDS = 0.2;
+const RESEND_NOTIFICATION_DURATION_MS = 7000;
 const { MILLISECONDS_PER_SECOND } = constants;
 
 const credentialsSchema = yup.object({
@@ -505,6 +508,30 @@ function ResendButton({ deadline, active, sending, showCountdown, onResend }: {
   );
 }
 
+function ResendNotification({ sending, error }: {
+  sending: boolean;
+  error: string | null;
+}) {
+  const t = useTranslations("clientAuth");
+  const MailIcon = sending ? Mail : MailX;
+  const message = sending ? t("resendSending")
+    : error ? t(t.has(`errors.${error}`) ? `errors.${error}` : "errors.unavailable")
+      : t("emailSent");
+
+  return (
+    <FloatingNotification
+      placement="bottom"
+      duration={sending ? 0 : RESEND_NOTIFICATION_DURATION_MS}
+      content={(
+        <div className="clientSidebarContent-resendNotification">
+          {sending || error ? <MailIcon aria-hidden="true" /> : <AnimatedCheck />}
+          <span>{message}</span>
+        </div>
+      )}
+    />
+  );
+}
+
 function DraftStorageWarning({ draft }: { draft: SubmissionDraftControls }) {
   const t = useTranslations("clientAuth");
   const showWarning = useStore(draft.view, (view) =>
@@ -571,24 +598,22 @@ export function ClientSidebarContent({
     );
   }
 
-  const resendForCurrentUser = resend.variables?.userId === user?.id;
+  const resendForCurrentUser = !!user && resend.variables?.userId === user.id;
   const sending = resendForCurrentUser && resend.isPending;
   const resendFailed = resendForCurrentUser && resend.isError;
-  const notice = resendFailed ? errorCode(resend.error)
-    : resendForCurrentUser && resend.isSuccess ? "emailSent" : registrationNotice;
+  const resendError = resendFailed ? errorCode(resend.error) : null;
   const confirmedResendAt = resendForCurrentUser ? resend.data?.resendAvailableAt : undefined;
   const resendDeadline = Math.max(
     user?.resendAvailableAt ? Date.parse(user.resendAvailableAt) : 0,
     confirmedResendAt ? Date.parse(confirmedResendAt) : 0,
   );
-  const canResend = user?.canResend && notice !== "resendLimit";
+  const canResend = user?.canResend && resendError !== "resendLimit";
   const verificationView = canResend ? "resend" : "resend-limit";
   // Trạng thái tải dùng chung khóa để chỉ chuyển cảnh khi kết quả làm đổi màn hình.
   const view = state === "unverified" ? verificationView : user?.status;
   const showFocusRefresh = sidebarOpen && state === "unverified" && refreshingOnFocus;
   const animateView = sidebarOpen && !reducedMotion;
-  const statusNotice = state === "unverified" && notice !== "resendLimit" &&
-    !(notice === "emailSent" && !canResend) ? notice : null;
+  const statusNotice = state === "unverified" ? registrationNotice : null;
   return (
     <div className="clientSidebarContent-authViewport">
       <AnimatePresence
@@ -640,7 +665,7 @@ export function ClientSidebarContent({
                 <p role="status">
                   {t.has(`errors.${statusNotice}`)
                     ? t(`errors.${statusNotice}`)
-                    : statusNotice === "emailSent" ? "" : t("errors.unavailable")}
+                    : t("errors.unavailable")}
                 </p>
               )}
               {state === "ready" ? (
@@ -682,7 +707,12 @@ export function ClientSidebarContent({
                   >
                     {t(`${state}Title`)}
                   </h1>
-                  <p>{t(state === "cooldown" && limitedDraftNotice ? "cooldownDraftBody" : `${state}Body`)}</p>
+                  <p>
+                    {state === "unverified" ? t.rich("unverifiedBody", {
+                      email: user.email,
+                      address: (value) => <bdi className="clientSidebarContent-verificationEmail">{value}</bdi>,
+                    }) : t(state === "cooldown" && limitedDraftNotice ? "cooldownDraftBody" : `${state}Body`)}
+                  </p>
                   {limitedDraftNotice && <small>{t(limitedDraftNotice)}</small>}
                   {state === "cooldown" && user.availableAt && (
                     <ThoughtCountdown
@@ -755,6 +785,13 @@ export function ClientSidebarContent({
           )}
         </motion.div>
       </AnimatePresence>
+      {state === "unverified" && resendForCurrentUser && resendError !== "resendLimit" && (
+        <ResendNotification
+          key={resend.submittedAt}
+          sending={sending}
+          error={resendError}
+        />
+      )}
     </div>
   );
 }
