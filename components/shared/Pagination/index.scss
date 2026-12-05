@@ -1,0 +1,33 @@
+.cms-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-top: 1px solid #e9ecf0;
+}
+
+.cms-paginationPages {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cms-paginationPages button {
+  min-width: 36px;
+}
+
+.cms-pageSize {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #717986;
+  font-size: 12px;
+}
+
+@media (width <= 760px) {
+  .cms-pagination {
+    justify-content: center;
+  }
+}

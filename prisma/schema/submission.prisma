@@ -1,0 +1,46 @@
+model Submission {
+  id              String             @id @default(cuid())
+  description     String             @db.VarChar(600)
+  lat             Float
+  lng             Float
+  weather_summary String?
+  weather_code    Int?
+  clientUserId    String?
+  clientUser      User?              @relation(fields: [clientUserId], references: [id], onDelete: SetNull)
+  created_at      DateTime           @default(now())
+  updated_at      DateTime           @updatedAt
+  status          SubmissionStatus   @default(published)
+  validity        SubmissionValidity @default(need_inspect)
+  moderateState   SubmissionModerateState @default(uncheck)
+  createdBy       String             @default("client")
+  createdFrom     SubmissionSource   @default(client)
+  updatedBy       String?
+
+  @@index([clientUserId])
+  @@index([lat, lng])
+  @@index([created_at])
+  @@index([moderateState, status, validity, created_at, id])
+  @@map("submissions")
+}
+
+enum SubmissionStatus {
+  published
+  unpublished
+}
+
+enum SubmissionValidity {
+  valid
+  invalid
+  need_inspect @map("need-inspect")
+}
+
+enum SubmissionModerateState {
+  uncheck
+  layer_2_checked
+  layer_3_checked
+}
+
+enum SubmissionSource {
+  cms
+  client
+}

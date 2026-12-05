@@ -1,0 +1,81 @@
+.toolbar {
+  position: fixed;
+  z-index: 30;
+  top: var(--map-controls-inset);
+  right: var(--map-controls-inset);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--map-toolbar-padding);
+  border-radius: 1.125rem;
+
+  &-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--map-toolbar-action-size);
+    height: var(--map-toolbar-action-size);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--primary-color-dark);
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease;
+
+    svg {
+      width: 1rem;
+      height: 1rem;
+      stroke-width: 1.7;
+    }
+
+    &:hover,
+    &[data-state='open'] {
+      background: rgb(var(--primary-color-var), 0.12);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--primary-color-dark);
+      outline-offset: 1px;
+    }
+  }
+
+  &-menu [data-slot='dropdown-menu-radio-group'] {
+    display: grid;
+    gap: 4px;
+  }
+
+  &-logoutTooltip {
+    display: grid;
+    max-width: min(18rem, calc(100vw - 4rem));
+    gap: 0.375rem;
+    overflow-wrap: anywhere;
+  }
+
+  // Không giữ ảnh menu đang đóng trong snapshot của lần đổi thời gian.
+  &-menu#time-menu-content[data-state='closed'] {
+    visibility: hidden;
+    animation: none;
+  }
+
+  &-menu :is([data-slot='dropdown-menu-item'], [data-slot='dropdown-menu-radio-item']) {
+    gap: 0.5rem;
+    padding: 0.5rem 0.625rem;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+
+  &-menu [data-slot='dropdown-menu-radio-item'] {
+    padding-right: 2rem;
+
+    &[data-state='checked'] {
+      color: var(--primary-color-dark);
+      background: rgb(var(--primary-color-var), 0.22);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &-action {
+      transition: none;
+    }
+  }
+}

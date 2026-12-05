@@ -1,0 +1,261 @@
+{
+  "meta": {
+    "title": "Dear World",
+    "description": "Một thế giới của những khoảnh khắc và tâm tư. Gửi những lời ẩn danh đến nơi có ý nghĩa với bạn."
+  },
+  "nav": {
+    "myHistory": "Khoảnh khắc của tôi",
+    "vi": "Tiếng việt",
+    "en": "Tiếng anh"
+  },
+  "toolbar": {
+    "label": "Thanh công cụ bản đồ",
+    "language": "Ngôn ngữ",
+    "time": "Thời gian",
+    "auto": "Tự động",
+    "daytime": "Ban ngày",
+    "nighttime": "Ban đêm"
+  },
+  "map": {
+    "submissionsLoadError": "Không thể tải các suy nghĩ trên bản đồ.",
+    "retry": "Thử lại",
+    "attributionLabel": "Nguồn dữ liệu",
+    "attributionDetails": {
+      "description": "Nguồn dữ liệu và giấy phép cho bản đồ, ảnh vệ tinh, thông tin thời tiết và hình ảnh mây.",
+      "close": "Đóng",
+      "osm": "© <source>Cộng đồng đóng góp OpenStreetMap</source>. Dữ liệu bản đồ được cung cấp theo <license>Giấy phép Cơ sở dữ liệu Mở (ODbL)</license>.",
+      "carto": "© <source>CARTO</source>, sử dụng cấu trúc dữ liệu <schema>OpenMapTiles</schema>. Mã nguồn kiểu bản đồ: <codeLicense>BSD 3-Clause</codeLicense>. Thiết kế bản đồ: <license>CC BY 4.0</license>. Màu sắc và nhãn đã được điều chỉnh cho Dear World.",
+      "eox": "<source>EOxCloudless</source> của <provider>EOX IT Services GmbH</provider> (chứa dữ liệu Copernicus Sentinel năm 2016 đã được chỉnh sửa). Ảnh được cấp phép theo <license>CC BY 4.0</license>.",
+      "weather": "Dữ liệu thời tiết từ <source>Open-Meteo</source>, được cấp phép theo <license>CC BY 4.0</license>. Mã thời tiết được chuyển thành những câu mô tả ngắn về bầu không khí.",
+      "clouds": "Hình ảnh mây từ <source>Pngtree</source>. <license>Điều khoản cấp phép hình ảnh</license>.",
+      "thirdPartyNotices": "Giấy phép và thông báo của bên thứ ba",
+      "disclaimerTitle": "Lưu ý"
+    },
+    "disclaimer": "Dữ liệu bản đồ chỉ tham khảo; không xác lập biên giới, chủ quyền."
+  },
+  "submission": {
+    "invalidContent": {
+      "title": "Tâm tư này cần sửa một chút",
+      "description": "Có vài từ, đường dẫn hoặc địa chỉ email chưa phù hợp để chia sẻ trên Dear World. Bạn có thể sửa những chỗ dưới đây rồi gửi lại nhé.",
+      "edit": "Quay lại chỉnh sửa"
+    },
+    "descriptionLabel": "Bạn đang nghĩ gì?",
+    "descriptionPlaceholder": "Một suy nghĩ nhỏ, một cảm xúc, một ký ức…",
+    "descriptionRequired": "Hãy điền suy nghĩ của mình nhé",
+    "submit": "Gửi đi",
+    "clickMapToSubmit": "Chọn địa điểm",
+    "clickMapToSubmitTooltip": "Hãy chọn một địa điểm trên bản đồ mà bạn muốn gửi gắm suy nghĩ này :3",
+    "sendingThought": "Tâm tư của bạn đang được gửi đi"
+  },
+  "guidance": {
+    "title": "Gửi một chút lòng mình ở lại",
+    "about": "Dear World là một thế giới của những khoảnh khắc, được lưu lại trên tấm bản đồ của những tâm tư ẩn danh. Bạn có thể dạo qua những lời ai đó để lại, hoặc chọn một nơi trên bản đồ để gửi gắm khoảnh khắc của riêng mình.",
+    "writingTitle": "Mình có thể viết gì?",
+    "writing": "Một ký ức về nơi này, một điều nhỏ vừa bắt gặp, cảm xúc đang mang trong lòng, hay lời chưa kịp nói. Niềm vui, nỗi nhớ, cả những ngày khó khăn đều có chỗ ở đây. Vài dòng thật lòng là đủ rồi.",
+    "example": "“Ngày trước mình hay đi con đường này về nhà cùng với em ấy...”",
+    "care": "Lời bạn viết sẽ hiện công khai, không kèm tên. Đừng chia sẻ thông tin riêng tư, hãy nhẹ nhàng với người tình cờ đọc được, và giữ nơi này đúng với <purpose>mục đích</purpose> của nó nhé.",
+    "rules": {
+      "title": "Giữ một góc nhỏ bình yên",
+      "description": "Nơi này dành cho những tâm tư chân thành gửi lại một địa điểm. Hãy viết điều mà một người xa lạ có thể dừng lại đọc và cảm nhận, giữa một ngày của họ.",
+      "shouldTitle": "Nên",
+      "should": {
+        "personal": "Kể một ký ức, một điều nhỏ vừa bắt gặp, hay gửi lại lời chưa có dịp nói.",
+        "feelings": "Thật lòng với niềm vui, nỗi buồn, sự cô đơn, mất mát hay giận dữ. Những cảm xúc khó khăn cũng có chỗ ở đây.",
+        "place": "Chọn một nơi có ý nghĩa với tâm tư của bạn, dù lúc này bạn đang ở rất xa.",
+        "care": "Viết từ trải nghiệm của mình và tôn trọng những cảm nhận khác biệt."
+      },
+      "avoidTitle": "Không nên",
+      "avoid": {
+        "privacy": "Để lại tên, thông tin liên lạc, địa chỉ riêng hay chi tiết có thể nhận diện bạn hoặc người khác.",
+        "attacks": "Xúc phạm, quấy rối, miệt thị, đe dọa hay bêu xấu một người hoặc một nhóm người.",
+        "harm": "Đăng nội dung tình dục rõ ràng, bạo lực ghê rợn, hoặc cổ súy việc làm hại bản thân hay người khác.",
+        "spam": "Quảng cáo, chào bán, gắn liên kết quảng bá hay gửi lặp lại cùng một nội dung."
+      },
+      "close": "Đóng hướng dẫn viết tâm tư",
+      "dismiss": "Mình hiểu rồi"
+    }
+  },
+  "notFound": {
+    "title": "Bạn đi lạc mất rồi :(",
+    "description": "Không tìm thấy trang bạn muốn xem. Hãy theo những đám mây về nơi quen thuộc nhé.",
+    "backToMap": "Trở lại bản đồ"
+  },
+  "errorBoundary": {
+    "title": "Ôi thôi chết, đã có lỗi ngoài ý muốn xảy ra :(",
+    "description": "Xin lỗi vì đã làm gián đoạn trải nghiệm chia sẻ của bạn. Bạn hãy thử lại hoặc báo lỗi để mình khắc phục sớm nhất có thể nhé!",
+    "retry": "Thử lại",
+    "report": "Báo lỗi",
+    "reportSubject": "Dear World error report",
+    "reportTooltip": "Nội dung email sẽ được điền sẵn, bạn chỉ cần gửi đi là xong nhé :3",
+    "reportThanks": "Cảm ơn bạn đã gửi báo lỗi! Chúng mình sẽ xem xét và khắc phục sớm nhất có thể."
+  },
+  "popup": {
+    "title": "Ở đây có tâm tư",
+    "backToMap": "Trở lại bản đồ",
+    "loading": "Đang mở tâm tư…",
+    "loadError": "Không thể tải tâm tư này.",
+    "notFound": "Tâm tư này không còn ở đây.",
+    "retry": "Thử lại"
+  },
+  "history": {
+    "title": "Khoảnh khắc của tôi",
+    "sharePrompt": "Hãy chia sẻ khoảnh khắc của bạn",
+    "close": "Đóng lịch sử",
+    "search": "Tìm trong khoảnh khắc của bạn…",
+    "noResults": "Chưa tìm thấy khoảnh khắc phù hợp.",
+    "loading": "Đang tìm lại những khoảnh khắc…",
+    "loadError": "Chưa thể tải các khoảnh khắc của bạn.",
+    "retry": "Thử lại",
+    "takeMeThere": "Đưa tôi đến đó",
+    "pagination": "Phân trang khoảnh khắc",
+    "previousPage": "Trang trước",
+    "nextPage": "Trang sau",
+    "pageIndicator": "Trang {page} / {totalPages}",
+    "pageNumber": "Trang {page}",
+    "moderationPending": "Tâm tư của bạn đang được xem xét trước khi mọi người đều thấy",
+    "moderationRejected": "Tâm tư của bạn không phù hợp",
+    "identityError": "Vui lòng cho phép cookie để xem khoảnh khắc của mình, hoặc thử lại nếu kết nối bị gián đoạn.",
+    "loginPrompt": "Đăng nhập để xem lại khoảnh khắc của mình.",
+    "login": "Đăng nhập",
+    "delete": "Xóa",
+    "deleteTitle": "Để suy nghĩ này rời đi?",
+    "deleteConfirm": "Suy nghĩ sẽ được xóa khỏi bản đồ và không thể khôi phục.",
+    "cancel": "Giữ lại",
+    "deleteError": "Chưa thể xóa suy nghĩ này. Vui lòng thử lại."
+  },
+  "weather": {
+    "attribution": "Thời tiết từ Open-Meteo",
+    "0": "Gửi vào một ngày trong vắt, trời quang",
+    "1": "Gửi vào một ngày trời xanh mây trắng",
+    "2": "Gửi vào một chiều mây vàng nhẹ",
+    "3": "Gửi lúc bầu trời u ám nặng nề",
+    "45": "Gửi trong màn sương nhẹ",
+    "48": "Gửi trong màn sương dày",
+    "51": "Gửi trong cơn mưa phùn nhẹ",
+    "53": "Gửi trong cơn mưa ngâu",
+    "55": "Gửi trong cơn mưa phùn dày đặc",
+    "61": "Lúc đó là cơn mưa rào nhẹ",
+    "63": "Lúc đó là cơn mưa trút đều",
+    "65": "Gửi vào lúc cơn mưa trút ào",
+    "71": "Gửi vào một ngày tuyết nhẹ",
+    "73": "Gửi vào một ngày tuyết",
+    "75": "Gửi vào một ngày tuyết dày",
+    "80": "Gửi trong một cơn mưa rào",
+    "81": "Gửi khi có cơn mưa rào thoáng qua",
+    "82": "Gửi trong cơn mưa rào mạnh",
+    "95": "Gửi trong cơn giông",
+    "99": "Gửi trong cơn bão dữ dội"
+  },
+  "errors": {
+    "title": "Một chút gián đoạn",
+    "dismiss": "Mình hiểu rồi",
+    "invalidSubmission": "Bạn hãy xem lại lời nhắn và nơi đã chọn, rồi thử gửi tâm tư một lần nữa nhé.",
+    "submissionFailed": "Chưa thể gửi tâm tư đến nơi bạn chọn. Những lời bạn viết vẫn ở đây, bạn hãy thử lại nhé.",
+    "refreshFailed": "Tâm tư của bạn đã tìm được nơi dừng chân. Bạn hãy tải lại trang để thấy tâm tư trên bản đồ nhé.",
+    "network": "Có chút ngắt quãng nên chưa rõ tâm tư đã đến nơi chưa. Những lời bạn viết vẫn ở đây. Bạn hãy tải lại trang và xem bản đồ trước khi gửi lại nhé.",
+    "storage": "Chưa thể ghi nhớ những khoảnh khắc của bạn trên trình duyệt này. Bạn hãy cho phép trang lưu dữ liệu rồi thử lại nhé.",
+    "mapUnavailable": "Thế giới vẫn đang dần hiện ra. Bạn hãy chờ bản đồ một chút rồi thử lại nhé.",
+    "unexpected": "Khoảnh khắc yên bình này vừa bị gián đoạn một chút. Bạn hãy thử lại hoặc tải lại trang để tiếp tục nhé.",
+    "windowError": "Góc nhỏ này cần một khởi đầu mới. Bạn hãy tải lại trang rồi thử lại nhé.",
+    "unhandledPromise": "Mọi thứ vừa lỡ nhịp một chút. Bạn hãy thử lại hoặc tải lại trang nhé.",
+    "browserIdCopied": "Đã sao chép mã trình duyệt.",
+    "browserIdCopyFailed": "Không thể sao chép. Vui lòng chọn và sao chép mã thủ công."
+  },
+  "emailVerify": {
+    "checking": {
+      "title": "Đang xác minh email của bạn"
+    },
+    "success": {
+      "title": "Email đã được xác minh rùi",
+      "body": "Bạn đã có thể để lại tâm tư của mình trên bản đồ.",
+      "close": "Bạn có thể tắt tab này nhé."
+    },
+    "invalid": {
+      "title": "Liên kết xác minh không hợp lệ",
+      "body": "Liên kết này không còn khả dụng. Nếu tài khoản vẫn đang chờ xác minh, bạn có thể đăng nhập để kiểm tra lượt gửi còn lại."
+    },
+    "unavailable": {
+      "title": "Chưa thể xác minh email lúc này",
+      "body": "Vui lòng thử lại sau một chút."
+    },
+    "retry": "Thử lại",
+    "backToMap": "Trở lại bản đồ"
+  },
+  "clientAuth": {
+    "loginTitle": "Một nơi dành cho khoảnh khắc",
+    "loginIntro": "Đăng nhập để gửi khoảnh khắc lên bản đồ. Những gì bạn chia sẻ sẽ được ẩn danh nhé.",
+    "registerTitle": "Bắt đầu bằng một lời chào",
+    "registerIntro": "Tạo tài khoản và xác nhận email để bắt đầu chia sẻ khoảnh khắc nhé.",
+    "email": "Email",
+    "password": "Mật khẩu",
+    "confirmPassword": "Xác nhận mật khẩu",
+    "login": "Đăng nhập",
+    "register": "Tạo tài khoản",
+    "logout": "Đăng xuất",
+    "logoutHint": "Nhấn để đăng xuất",
+    "toLogin": "Đã có tài khoản? Đăng nhập",
+    "toRegister": "Lần đầu ghé thăm? Tạo tài khoản",
+    "showPassword": "Hiện mật khẩu",
+    "showConfirmPassword": "Hiện mật khẩu xác nhận",
+    "hidePassword": "Ẩn mật khẩu",
+    "hideConfirmPassword": "Ẩn mật khẩu xác nhận",
+    "validationRequired": "Vui lòng điền thông tin này.",
+    "validationEmail": "Vui lòng nhập email hợp lệ.",
+    "validationPassword": "Dùng mật khẩu từ 8 đến 128 ký tự.",
+    "validationPasswordMatch": "Mật khẩu xác nhận chưa khớp.",
+    "unverifiedTitle": "Một bước nhỏ trước khi bắt đầu",
+    "unverifiedBody": "Tụi mình đã gửi một mail xác minh đến email của bạn. Hãy mở mail và nhấn vào liên kết xác minh để tiếp tục nhé.",
+    "verificationDeadline": "Vui lòng xác minh tài khoản trong vòng bảy ngày kể từ khi đăng ký, nếu không tài khoản sẽ bị xóa.",
+    "resend": "Gửi lại liên kết",
+    "resendSending": "Đang gửi liên kết xác minh",
+    "resendWaiting": "Chờ để gửi lại liên kết",
+    "alreadyVerified": "Đã xác minh? Nhấn vào đây",
+    "sendLimit": "Đã đạt giới hạn gửi mail xác thực của tài khoản này. Bạn vẫn có thể dùng liên kết trong hộp thư trước hạn xác minh của tài khoản.",
+    "emailSent": "Thư xác minh đang trên đường đến. Hãy kiểm tra cả hộp thư đến và thư rác nhé.",
+    "cooldownTitle": "Để khoảnh khắc này lắng lại",
+    "cooldownBody": "Suy nghĩ của bạn đã tìm được chỗ của mình. Hãy nghỉ ngơi một chút trước khi gửi thêm tâm tư khác.",
+    "cooldownDraftBody": "Hãy nghỉ ngơi một chút trước khi gửi thêm tâm tư khác.",
+    "cooldownRemaining": "Bạn có thể gửi tiếp sau",
+    "draftSaved": "Bản nháp đã được lưu trên trình duyệt này.",
+    "draftStorageUnavailable": "Bản nháp chỉ còn trong tab này. Tải lại trang sẽ làm mất bản nháp.",
+    "daily-limitTitle": "Để dành một chút cho ngày mai",
+    "daily-limitBody": "Bạn đã gửi những khoảnh khắc của hôm nay. Hẹn một ngày khác, với điều mới muốn sẻ chia.",
+    "suspendedTitle": "Một khoảng lặng",
+    "suspendedBody": "Tài khoản đang tạm dừng gửi suy nghĩ trong bảy ngày. Bạn vẫn có thể dạo quanh bản đồ và xem lại những khoảnh khắc của mình.",
+    "suspensionExpiry": "Bạn có thể gửi suy nghĩ trở lại sau {date}.",
+    "bannedTitle": "Lời viết cần dừng lại ở đây",
+    "bannedBody": "Tài khoản này không còn có thể gửi suy nghĩ. Bản đồ vẫn luôn mở để bạn khám phá. Nếu bạn cho rằng quyết định này là nhầm lẫn, hãy liên hệ nhé.",
+    "contact": "Liên hệ với chúng mình",
+    "appealSubject": "Dear World — xem xét tài khoản",
+    "appealBody": "Chào Dear World,\n\nVui lòng xem xét lại hạn chế của tài khoản tôi.\nMã tài khoản: {id}\nEmail: {email}\n\nCảm ơn bạn.",
+    "retry": "Thử lại",
+    "privacy": "Thông tin tài khoản của bạn được giữ riêng tư, và suy nghĩ được chia sẻ ẩn danh. Đọc <policy>ghi chú quyền riêng tư</policy>.",
+    "privacyTitle": "Một chút về quyền riêng tư",
+    "privacyBody": "Email của bạn được giữ riêng tư và được dùng cho tài khoản cũng như email xác minh. Chúng mình dùng cookie thiết yếu để duy trì đăng nhập. Các bước kiểm tra bảo mật giúp bảo vệ đăng nhập và đăng ký khỏi truy cập tự động, đồng thời có thể xử lý thông tin về trình duyệt và thiết bị của bạn. Suy nghĩ và địa điểm bạn chia sẻ được hiển thị công khai, nhưng sẽ ẩn danh và không hiện thời điểm chính xác.",
+    "privacyCloudflare": "Phụ lục quyền riêng tư Cloudflare Turnstile",
+    "backToMap": "Trở lại bản đồ",
+    "errors": {
+      "authRateLimited": "Có quá nhiều lượt thử không hợp lệ. Vui lòng thử lại sau.",
+      "credentials": "Email hoặc mật khẩu chưa đúng. Vui lòng thử lại.",
+      "emailExists": "Email này đã có tài khoản mất rùi.",
+      "validation": "Vui lòng kiểm tra email và mật khẩu.",
+      "unavailable": "Chưa thể kết nối với góc nhỏ này. Bạn thử lại sau nhé.",
+      "captchaUnavailable": "Chưa thể hoàn tất kiểm tra trình duyệt. Vui lòng thử lại sau nhé.",
+      "emailFailed": "Tài khoản của bạn đã được tạo nhưng hệ thống mail đang gặp sự cố. Hãy thử gửi lại sau nhé.",
+      "emailQuotaExceeded": "Hệ thống mail đang quá tải mất rùi :( vui lòng thử lại sau nhé",
+      "resendCooldown": "Chờ một chút, email xác minh đang bay tới bạn đó.",
+      "alreadyVerified": "Email đã được xác minh.",
+      "unauthorized": "Vui lòng đăng nhập lại để tiếp tục.",
+      "forbidden": "Thao tác này không khả dụng.",
+      "emailDomainInvalid": "Tên miền email này có vẻ không nhận thư. Bạn kiểm tra lại địa chỉ email nhé.",
+      "emailDnsTemporary": "Chưa thể kiểm tra tên miền email lúc này. Bạn thử lại nhé."
+    },
+    "openSidebar": "Gửi một suy nghĩ",
+    "closeSidebar": "Đóng thanh viết suy nghĩ",
+    "checkingEmailTitle": "Chúng mình đang kiểm tra email",
+    "checkingEmailBody": "Chờ một chút để chúng mình kiểm tra email của bạn nhé.",
+    "refreshingSessionTitle": "Đang làm mới phiên đăng nhập",
+    "refreshingSessionBody": "Bạn chờ chút nhé",
+    "editEmail": "Sửa email"
+  }
+}

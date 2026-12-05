@@ -1,0 +1,134 @@
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes cloud-fly-through {
+  0% {
+    opacity: 0;
+    transform:
+      translate3d(calc(-50% + var(--cloud-drift)), -50%, -1100px) scale(calc(var(--cloud-scale) * 0.34));
+    filter: blur(10px);
+  }
+
+  12% {
+    opacity: calc(var(--cloud-opacity) * 0.55);
+  }
+
+  38% {
+    opacity: var(--cloud-opacity);
+    filter: blur(2px);
+  }
+
+  72% {
+    opacity: calc(var(--cloud-opacity) * 0.92);
+    filter: blur(0.2px);
+  }
+
+  100% {
+    opacity: 0;
+    transform:
+      translate3d(calc(-50% - var(--cloud-drift)), -50%, 900px) scale(calc(var(--cloud-scale) * 2.7));
+    filter: blur(6px);
+  }
+}
+
+@keyframes dialog-zoom-in {
+  from {
+    transform: translate(-50%, -50%) scale(0.05);
+  }
+
+  to {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes dialog-zoom-out {
+  from {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  to {
+    transform: translate(-50%, -50%) scale(0.05);
+  }
+}
+
+@keyframes dialog-fade-in {
+  from {
+    opacity: 0.2;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dialog-fade-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.2;
+  }
+}
+
+@keyframes history-enter {
+  from {
+    transform: translateX(calc(100% + var(--history-panel-right)));
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes history-exit {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(calc(100% + var(--history-panel-right)));
+  }
+}
+
+@keyframes email-verify-success-appear {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes email-verify-success-ring {
+  // Offset âm giúp viền được vẽ từ đỉnh theo chiều ngược kim đồng hồ.
+  from {
+    stroke-dashoffset: -1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes email-verify-success-check {
+  // Lucide bắt đầu nét ở bên phải. Offset âm giúp vẽ từ trái sang phải.
+  from {
+    stroke-dashoffset: -24;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}

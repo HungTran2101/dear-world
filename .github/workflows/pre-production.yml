@@ -1,0 +1,272 @@
+name: Pre-production
+
+on:
+  pull_request:
+    branches: [pre-production]
+  push:
+    branches: [pre-production]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  COMPOSE_PROJECT_NAME: dear-world-ci
+
+jobs:
+  checks:
+    name: Lint and typecheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check the public configuration
+        if: github.event_name == 'push'
+        env:
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+        run: |
+          if [[ -z "$NEXT_PUBLIC_TURNSTILE_SITE_KEY" ]]; then
+            echo '::error::Set the NEXT_PUBLIC_TURNSTILE_SITE_KEY Actions variable for the localhost widget.'
+            exit 1
+          fi
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          version: '12.18.0'
+          run_install: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Lint and typecheck
+        run: |
+          pnpm lint
+          pnpm exec stylelint '**/*.scss'
+          pnpm exec next typegen
+          pnpm exec tsc --noEmit
+
+  build-and-test:
+    name: Build and smoke test (linux/${{ matrix.arch }})
+    if: github.event_name == 'push' && !github.event.deleted
+    needs: checks
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    env:
+      LOCAL_IMAGE: localhost:5000/dear-world
+      TARGET_ARCH: ${{ matrix.arch }}
+    services:
+      registry:
+        image: registry:3
+        ports:
+          - '127.0.0.1:5000:5000'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4.3.0
+        id: builder
+        with:
+          driver-opts: network=host
+          buildkitd-config-inline: |
+            [registry."localhost:5000"]
+              http = true
+      - name: Build the candidate image once
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        id: candidate
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: 'false'
+        with:
+          context: .
+          builder: ${{ steps.builder.outputs.name }}
+          target: runtime
+          platforms: linux/${{ matrix.arch }}
+          tags: ${{ env.LOCAL_IMAGE }}:candidate
+          outputs: type=image,push=true,oci-mediatypes=true,oci-artifact=false
+          provenance: mode=min
+          build-args: |
+            NEXT_PUBLIC_APP_URL=http://localhost:3000
+            NEXT_PUBLIC_TURNSTILE_SITE_KEY=${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+            NEXT_PUBLIC_CARTO_BASEMAP_API_KEY=${{ vars.NEXT_PUBLIC_CARTO_BASEMAP_API_KEY }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=pre-production-${{ matrix.arch }}
+          cache-to: type=gha,scope=pre-production-${{ matrix.arch }},mode=max,ignore-error=true
+      - name: Pull the candidate by digest
+        env:
+          DEAR_WORLD_IMAGE: ${{ env.LOCAL_IMAGE }}@${{ steps.candidate.outputs.digest }}
+        run: docker pull --platform "linux/$TARGET_ARCH" "$DEAR_WORLD_IMAGE"
+      - name: Smoke test the candidate with Neon
+        env:
+          DATABASE_URL: ${{ secrets.PRE_PRODUCTION_DATABASE_URL }}
+          DEAR_WORLD_IMAGE: ${{ env.LOCAL_IMAGE }}@${{ steps.candidate.outputs.digest }}
+        run: |
+          if [[ -z "$DATABASE_URL" ]]; then
+            echo '::error::Set PRE_PRODUCTION_DATABASE_URL to the Neon pre-production connection URL in GitHub Actions secrets.'
+            exit 1
+          fi
+          BETTER_AUTH_SECRET="$(openssl rand -hex 32)"
+          CLIENT_AUTH_SECRET="$(openssl rand -hex 32)"
+          export BETTER_AUTH_SECRET CLIENT_AUTH_SECRET
+          cleanup() {
+            if (( $? != 0 )); then
+              docker compose logs --no-color || true
+            fi
+            docker compose down
+          }
+          trap cleanup EXIT
+          # Dùng schema hiện có để các job kiểm thử song song trên cùng nhánh Neon.
+          docker compose up -d --wait --no-build proxy
+          node scripts/smoke-container.mjs
+      - name: Install Skopeo
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends skopeo
+      - name: Copy the tested image to GHCR by digest
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CANDIDATE_DIGEST: ${{ steps.candidate.outputs.digest }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          candidate="$LOCAL_IMAGE@$CANDIDATE_DIGEST"
+          # Manifest theo kiến trúc là bản app được chạy thử. Index chứa cả provenance.
+          manifest_digest="$(docker buildx imagetools inspect --format '{{json .Manifest}}' "$candidate" |
+            jq -er --arg arch "$TARGET_ARCH" --arg digest "$CANDIDATE_DIGEST" '
+              select(.digest == $digest)
+              | [.manifests[] | select(.platform.os == "linux")]
+              | select(length == 1 and .[0].platform.architecture == $arch)
+              | .[0].digest | select(test("^sha256:[0-9a-f]{64}$"))
+            ')"
+          authfile="$RUNNER_TEMP/ghcr-auth.json"
+          printf '%s' "$GHCR_TOKEN" | skopeo login ghcr.io --authfile "$authfile" --username "$GITHUB_ACTOR" --password-stdin
+          skopeo copy --all --preserve-digests --src-tls-verify=false --dest-authfile "$authfile" \
+            --digestfile "$RUNNER_TEMP/copied-digest" "docker://$candidate" "docker://$image@$CANDIDATE_DIGEST"
+          test "$(cat "$RUNNER_TEMP/copied-digest")" = "$CANDIDATE_DIGEST"
+          jq -cn --arg arch "$TARGET_ARCH" --arg commit "$GITHUB_SHA" \
+            --arg index "$CANDIDATE_DIGEST" --arg manifest "$manifest_digest" \
+            '{architecture: $arch, revision: $commit, indexDigest: $index, manifestDigest: $manifest}' \
+            > "$RUNNER_TEMP/tested-image-$TARGET_ARCH.json"
+      - name: Save the tested image metadata
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: tested-image-${{ matrix.arch }}
+          path: ${{ runner.temp }}/tested-image-${{ matrix.arch }}.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  publish:
+    name: Publish the multi-platform tag
+    needs: build-and-test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.release.outputs.image }}
+      digest: ${{ steps.release.outputs.digest }}
+      amd64: ${{ steps.release.outputs.amd64 }}
+      arm64: ${{ steps.release.outputs.arm64 }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: tested-image-*
+          path: ${{ runner.temp }}/tested-images
+          merge-multiple: true
+      - name: Log in to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Publish the index of tested manifests
+        id: release
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          read_tested_image() {
+            jq -cer --arg arch "$1" --arg commit "$GITHUB_SHA" '
+              select(.architecture == $arch and .revision == $commit)
+              | select([.indexDigest, .manifestDigest] | all(test("^sha256:[0-9a-f]{64}$")))
+            ' "$RUNNER_TEMP/tested-images/tested-image-$1.json"
+          }
+          amd64="$(read_tested_image amd64)"
+          arm64="$(read_tested_image arm64)"
+          amd64_manifest="$(jq -r '.manifestDigest' <<< "$amd64")"
+          arm64_manifest="$(jq -r '.manifestDigest' <<< "$arm64")"
+          sources=("$image@$(jq -r '.indexDigest' <<< "$amd64")" "$image@$(jq -r '.indexDigest' <<< "$arm64")")
+
+          # Kiểm tra index trước khi tạo tag để tránh publish nhầm manifest đã test.
+          docker buildx imagetools create --dry-run "${sources[@]}" |
+            jq -e --arg amd64 "$amd64_manifest" --arg arm64 "$arm64_manifest" '
+              def linux_digests($arch): [.manifests[] | select(.platform.os == "linux" and .platform.architecture == $arch) | .digest];
+              def has_provenance($digest): any(.manifests[];
+                .annotations."vnd.docker.reference.type" == "attestation-manifest"
+                and .annotations."vnd.docker.reference.digest" == $digest);
+              linux_digests("amd64") == [$amd64] and linux_digests("arm64") == [$arm64]
+              and ([.manifests[] | select(.platform.os == "linux")] | length) == 2
+              and has_provenance($amd64) and has_provenance($arm64)
+            ' >/dev/null
+
+          metadata="$RUNNER_TEMP/release.json"
+          docker buildx imagetools create --tag "$image:sha-$GITHUB_SHA" --metadata-file "$metadata" "${sources[@]}"
+          digest="$(jq -er '."containerimage.descriptor".digest | select(test("^sha256:[0-9a-f]{64}$"))' "$metadata")"
+          printf 'image=%s\ndigest=%s\namd64=%s\narm64=%s\n' "$image" "$digest" "$amd64_manifest" "$arm64_manifest" >> "$GITHUB_OUTPUT"
+          printf 'Published %s@%s\n' "$image" "$digest" >> "$GITHUB_STEP_SUMMARY"
+
+  verify:
+    name: Verify the public image (linux/${{ matrix.arch }})
+    needs: publish
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    env:
+      IMAGE: ${{ needs.publish.outputs.image }}
+      INDEX_DIGEST: ${{ needs.publish.outputs.digest }}
+      TARGET_ARCH: ${{ matrix.arch }}
+    steps:
+      - name: Verify the tag and pull anonymously
+        env:
+          AMD64_MANIFEST: ${{ needs.publish.outputs.amd64 }}
+          ARM64_MANIFEST: ${{ needs.publish.outputs.arm64 }}
+        run: |
+          DOCKER_CONFIG="$(mktemp -d)"
+          export DOCKER_CONFIG
+          docker buildx imagetools inspect --format '{{json .Manifest}}' "$IMAGE:sha-$GITHUB_SHA" |
+            jq -e --arg index "$INDEX_DIGEST" --arg amd64 "$AMD64_MANIFEST" --arg arm64 "$ARM64_MANIFEST" '
+              def linux_digests($arch): [.manifests[] | select(.platform.os == "linux" and .platform.architecture == $arch) | .digest];
+              .digest == $index and linux_digests("amd64") == [$amd64] and linux_digests("arm64") == [$arm64]
+              and ([.manifests[] | select(.platform.os == "linux")] | length) == 2
+            ' >/dev/null
+          docker pull --platform "linux/$TARGET_ARCH" "$IMAGE@$INDEX_DIGEST"
+      - name: Record the result
+        if: always()
+        env:
+          RESULT: ${{ job.status }}
+        run: printf 'Image %s@%s on linux/%s. Verification result **%s**.\n' "$IMAGE" "$INDEX_DIGEST" "$TARGET_ARCH" "$RESULT" >> "$GITHUB_STEP_SUMMARY"

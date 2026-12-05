@@ -1,0 +1,90 @@
+.sidebar-frame {
+  position: absolute;
+
+  // Chừa đúng chiều rộng rail và lề phải của toolbar trước khi tính kích thước panel.
+  inset: var(--map-controls-inset) var(--map-toolbar-reserved-width) var(--map-controls-inset) 0;
+  max-width: calc(var(--sidebar-width) + var(--map-controls-inset));
+  max-height: 100dvh;
+  pointer-events: none;
+}
+
+.sidebar {
+  position: absolute;
+  z-index: 20;
+  inset: 0 auto 0 0;
+  padding: 0 var(--map-controls-inset);
+  width: 100%;
+  pointer-events: auto;
+
+  .sidebar-content {
+    padding: 14px;
+    border-radius: var(--radius-lg);
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+
+    // clip-path và opacity tạo backdrop root, khiến ::after không lấy được nền bản đồ.
+    // Lọc ngay trên panel để giữ khúc xạ trong suốt chuyển động mở/đóng hình tròn.
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-refractive-glass='active'] {
+        backdrop-filter: var(--refraction-filter) saturate(1.08);
+
+        &::after {
+          backdrop-filter: none;
+        }
+      }
+    }
+
+    // transition-property: clip-path, opacity;
+    // transition-duration: 0.5s;
+    // transition-timing-function: ease-in-out;
+
+    // &.open {
+    //   clip-path: circle(150% at 50% 50%);
+    //   opacity: 1;
+    // }
+
+    // &.close {
+    //   clip-path: circle(0px at 0 100%);
+    //   opacity: 0.5;
+    // }
+  }
+
+  .sidebar-scroll {
+    height: 100%;
+    overflow-y: auto;
+    padding: 4px;
+    overscroll-behavior-y: contain;
+  }
+
+  .sidebar-button {
+    position: absolute;
+    top: 50%;
+    left: var(--map-controls-inset);
+    cursor: pointer;
+    will-change: offset-distance;
+
+    &:hover {
+      svg {
+        transform: translate(-50%, -50%) scale(1.2);
+      }
+    }
+
+    &-glass {
+      width: 40px;
+      height: 40px;
+      border-radius: 100%;
+
+    }
+
+    svg {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      transition: transform ease-in-out .2s;
+    }
+  }
+
+}

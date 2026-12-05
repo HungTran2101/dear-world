@@ -1,0 +1,134 @@
+// ============================
+// Design Tokens
+// ============================
+:root {
+  /* Base */
+  --color-bg: #f6f4f1;
+  --color-surface: #fff;
+  --color-surface-alt: #f1eff7;
+
+  /* Borders */
+  --color-border: rgb(80 70 120 / 70.2%);
+
+  /* Map */
+  --map-loading-background:
+    radial-gradient(circle at 50% 42%, rgb(230 236 247 / 90%), transparent 28%),
+    linear-gradient(180deg, #c4c8f2 0%, #d8dff3 36%, #edf3f8 72%, #f8fafc 100%);
+  --color-map-bg-var: 236, 233, 245;
+  --color-map-bg: rgb(var(--color-map-bg-var));
+
+  /* Text */
+  --color-text: #2b2a35;
+  --color-text-inverted: #f6f4f1;
+  --color-text-muted: #717178;
+  --color-text-subtle: #9a96b2;
+  --color-thought-text-shadow: rgb(255 255 255 / 65%);
+  --color-map-notice-text: #45465f;
+  --color-map-disclaimer-text: #5f6176;
+  --color-sidebar-icon: #fff;
+
+  /* Accent (lavender theme) */
+  --primary-color-var: 124, 127, 178;
+  --primary-color: rgb(var(--primary-color-var));
+  --secondary-color-var: 184, 140, 211;
+  --secondary-color: rgb(var(--secondary-color-var));
+  --primary-color-glow: rgb(124 127 178 / 20%);
+  --primary-color-dark: #666aa0;
+  --color-glass-border-var: 255, 255, 255;
+
+  /* Glass button text */
+  --color-button-purple: #d17aff;
+  --color-button-blue: #69f;
+  --color-button-dark-blue: var(--primary-color);
+  --color-button-red: #972943;
+
+  /* Inputs */
+  --color-input-bg: #f6f5fb;
+
+  /* Marker */
+  --marker-color: #8f93d6;
+
+  /* States */
+  --color-success: #6bbf9f;
+  --color-error: #e06a7a;
+  --color-warning: #f1c75d;
+
+  // Radius
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  // Typography
+  --font-sans: 'Mitr', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  // Spacing & layout
+  --sidebar-width: 320px;
+  --header-height: 56px;
+
+  // Drawer lịch sử nằm trong portal nên cả hai panel dùng biến ở :root.
+  --map-controls-inset: 0.5rem;
+  --map-toolbar-action-size: 2rem;
+  --map-toolbar-padding: 0.0625rem;
+  --map-toolbar-reserved-width: calc(var(--map-controls-inset) + var(--map-toolbar-action-size) + 2 * var(--map-toolbar-padding));
+}
+
+.dark,
+:root[data-map-space] {
+  /* Base */
+  --color-bg: #16161d;
+  --color-surface: #1e1e28;
+  --color-surface-alt: #262634;
+
+  /* Borders */
+  --color-border: rgb(216 211 245 / 35%);
+
+  /* Map */
+  --color-map-bg-var: 27, 27, 37;
+  --color-map-bg: rgb(var(--color-map-bg-var));
+
+  /* Text */
+  --color-text: #f6f3fb;
+  --color-text-inverted: #252235;
+  --color-text-muted: #e1dce9;
+  --color-text-subtle: #cfc8df;
+  --color-thought-text-shadow: rgb(30 33 41 / 80%);
+  --color-map-notice-text: var(--color-text);
+  --color-map-disclaimer-text: var(--color-text-muted);
+  --color-sidebar-icon: var(--primary-color-dark);
+
+  /* Accent */
+  --primary-color-var: 216, 211, 245;
+  --primary-color: rgb(var(--primary-color-var));
+  --secondary-color-var: 238, 213, 250;
+  --secondary-color: rgb(var(--secondary-color-var));
+  --primary-color-glow: rgb(216 211 245 / 25%);
+  --primary-color-dark: #e9e4ff;
+  --color-glass-border-var: 255, 255, 255;
+
+  /* Glass button text */
+  --color-button-purple: #ecd2ff;
+  --color-button-blue: #d0e2ff;
+  --color-button-dark-blue: var(--primary-color-dark);
+  --color-button-red: #ffd1da;
+
+  /* Inputs */
+  --color-input-bg: #202332;
+
+  /* Marker */
+  --marker-color: #8f93d6;
+
+  /* States */
+  --color-success: #88d9bf;
+  --color-error: #ffa8b9;
+  --color-warning: #f0d590;
+  --color-badge-orange-surface: oklch(92.4% 0.12 95.746deg);
+  --color-badge-orange-text: oklch(27.9% 0.077 45.635deg);
+}
+
+@property --button-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: -75deg;
+}

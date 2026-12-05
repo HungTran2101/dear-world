@@ -1,0 +1,25 @@
+model ContentFilterKeyword {
+  id         String   @id @default(cuid())
+  keyword    String
+  normalized String   @unique
+  createdAt  DateTime @default(now())
+
+  @@map("content_filter_keywords")
+}
+
+model ContentFilterRegex {
+  id        String                  @id @default(cuid())
+  pattern   String
+  flags     String
+  matchMode ContentFilterRegexMatch @default(text)
+  createdAt DateTime                @default(now())
+
+  @@unique([pattern, flags])
+  @@map("content_filter_regexes")
+}
+
+enum ContentFilterRegexMatch {
+  text
+  link
+  public_domain
+}

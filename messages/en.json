@@ -1,0 +1,261 @@
+{
+  "meta": {
+    "title": "Dear World",
+    "description": "A world of moments, one quiet thought at a time. Leave anonymous words in places that matter to you."
+  },
+  "nav": {
+    "myHistory": "My moments",
+    "vi": "Vietnamese",
+    "en": "English"
+  },
+  "toolbar": {
+    "label": "Map toolbar",
+    "language": "Language",
+    "time": "Map time",
+    "auto": "Auto",
+    "daytime": "Day time",
+    "nighttime": "Night time"
+  },
+  "map": {
+    "submissionsLoadError": "Could not load thoughts on the map.",
+    "retry": "Try again",
+    "attributionLabel": "Attribution",
+    "attributionDetails": {
+      "description": "Sources and licenses for the map, satellite imagery, weather information, and cloud illustrations.",
+      "close": "Close",
+      "osm": "© <source>OpenStreetMap contributors</source>. Map data is available under the <license>Open Database License (ODbL)</license>.",
+      "carto": "© <source>CARTO</source>, using the <schema>OpenMapTiles</schema> schema. Style code: <codeLicense>BSD 3-Clause</codeLicense>. Map design: <license>CC BY 4.0</license>. Colors and labels have been adapted for Dear World.",
+      "eox": "<source>EOxCloudless</source> by <provider>EOX IT Services GmbH</provider> (Contains modified Copernicus Sentinel data 2016). Imagery licensed under <license>CC BY 4.0</license>.",
+      "weather": "Weather data by <source>Open-Meteo</source>, licensed under <license>CC BY 4.0</license>. Weather codes are adapted into short atmospheric descriptions.",
+      "clouds": "Cloud images from <source>Pngtree</source>. <license>Image license terms</license>.",
+      "thirdPartyNotices": "Third-party licenses and notices",
+      "disclaimerTitle": "Disclaimer"
+    },
+    "disclaimer": "Map's data is for reference; not authoritative on borders or sovereignty."
+  },
+  "submission": {
+    "invalidContent": {
+      "title": "This thought needs a small edit",
+      "description": "A few words, links, or email addresses in this thought aren’t suitable for sharing on Dear World. You can edit the parts below and send it again.",
+      "edit": "Back to editing"
+    },
+    "descriptionLabel": "What are you thinking?",
+    "descriptionPlaceholder": "A quiet thought, a feeling, a memory…",
+    "descriptionRequired": "Please share what is on your mind",
+    "submit": "Leave this thought",
+    "clickMapToSubmit": "Select a location",
+    "clickMapToSubmitTooltip": "Please select a location on the map where you want to leave this thought :3",
+    "sendingThought": "Your thought is being sent"
+  },
+  "guidance": {
+    "title": "A little of you, left somewhere",
+    "about": "Dear World is a world of moments: a quiet map of anonymous thoughts. Wander through words left by others, or choose a place on the map and leave a moment of your own.",
+    "writingTitle": "What can I write?",
+    "writing": "A memory of this place, something small you noticed, a feeling you're carrying, or words you never said. Joy, longing, and hard days all belong here. A few honest lines are enough.",
+    "example": "“I used to take this road home. Today, the rain brought it all back.”",
+    "care": "Your words are public, with no name attached. Leave out personal details, write with care for whoever finds them, and keep this space true to its <purpose>purpose</purpose>.",
+    "rules": {
+      "title": "Keep a quiet corner of the world",
+      "description": "This is a place for small, honest thoughts tied to places. Write something another person can pause with, wherever they are in their day.",
+      "shouldTitle": "What belongs here",
+      "should": {
+        "personal": "Share a memory, a small observation, or words you never found a chance to say.",
+        "feelings": "Write honestly about joy, sadness, loneliness, grief, or anger. Difficult feelings are welcome too.",
+        "place": "Choose a place that holds meaning for your thought, even if you are far from it now.",
+        "care": "Speak from your own experience and leave room for others to feel differently."
+      },
+      "avoidTitle": "What to leave out",
+      "avoid": {
+        "privacy": "Names, contact details, private addresses, or anything that could identify you or someone else.",
+        "attacks": "Insults, harassment, hate, threats, or words aimed at shaming a person or group.",
+        "harm": "Sexually explicit content, graphic violence, or anything that encourages harm to yourself or others.",
+        "spam": "Ads, sales pitches, promotional links, or repeated messages."
+      },
+      "close": "Close writing guidelines",
+      "dismiss": "I understand"
+    }
+  },
+  "notFound": {
+    "title": "This page drifted out of view",
+    "description": "We couldn't find this page. Follow the clouds back to a familiar place.",
+    "backToMap": "Back to the map"
+  },
+  "errorBoundary": {
+    "title": "Oh no! We hit an unexpected problem :(",
+    "description": "The page ran into an error we could not recover from automatically. Please try again, or send us the details so we can fix it.",
+    "retry": "Try again",
+    "report": "Report",
+    "reportSubject": "Dear World error report",
+    "reportTooltip": "The email content will be pre-filled, you just need to send it :3",
+    "reportThanks": "Thank you for sending the report! We will look into it and fix it as soon as possible."
+  },
+  "popup": {
+    "title": "A thought left here",
+    "backToMap": "Back to the map",
+    "loading": "Loading this thought…",
+    "loadError": "Could not load this thought.",
+    "notFound": "This thought is no longer here.",
+    "retry": "Try again"
+  },
+  "history": {
+    "title": "Your moments",
+    "sharePrompt": "Share a moment of your own",
+    "close": "Close history",
+    "search": "Search your moments…",
+    "noResults": "No moments match your search.",
+    "loading": "Finding your moments…",
+    "loadError": "Could not load your moments.",
+    "retry": "Try again",
+    "takeMeThere": "Take me there",
+    "pagination": "History pages",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "pageIndicator": "Page {page} of {totalPages}",
+    "pageNumber": "Page {page}",
+    "moderationPending": "Your thought is being reviewed before everyone can see it",
+    "moderationRejected": "Your thought is not suitable",
+    "identityError": "Please allow cookies to access your moments, or try again if the connection was interrupted.",
+    "loginPrompt": "Sign in to revisit your moments.",
+    "login": "Sign in",
+    "delete": "Delete",
+    "deleteTitle": "Let this thought go?",
+    "deleteConfirm": "This thought will be removed from the map. It cannot be brought back.",
+    "cancel": "Keep it",
+    "deleteError": "Could not remove this thought. Please try again."
+  },
+  "weather": {
+    "attribution": "Weather by Open-Meteo",
+    "0": "Posted on a clear, still day",
+    "1": "Posted on a mostly clear day",
+    "2": "Posted on a partly cloudy afternoon",
+    "3": "Posted beneath heavy overcast skies",
+    "45": "Posted in a soft fog",
+    "48": "Posted in a thick, icy fog",
+    "51": "Posted in a gentle drizzle",
+    "53": "Posted in a steady drizzle",
+    "55": "Posted in a dense drizzle",
+    "61": "Posted during a light rain shower",
+    "63": "Posted during a steady rain",
+    "65": "Posted during a heavy downpour",
+    "71": "Posted in light snowfall",
+    "73": "Posted in steady snow",
+    "75": "Posted in a heavy snowstorm",
+    "80": "Posted during a brief rain shower",
+    "81": "Posted during passing showers",
+    "82": "Posted during a heavy rain burst",
+    "95": "Posted during a thunderstorm",
+    "99": "Posted during a violent storm"
+  },
+  "errors": {
+    "title": "A little pause",
+    "dismiss": "Okay",
+    "invalidSubmission": "Your thought needs one more look. Please check your words and the place you've chosen, then try again.",
+    "submissionFailed": "Your thought hasn't found its place yet. Your words are still here, ready for you to try again.",
+    "refreshFailed": "Your thought has found its place. Reload the page to see it on the map; there's no need to send it again.",
+    "network": "We lost touch for a moment, so we're not sure your thought arrived. Your words are still here. Reload the page and check the map before sending them again.",
+    "storage": "We couldn't remember your moments in this browser. Please allow this site to save data, then try again.",
+    "mapUnavailable": "The world is still coming into view. Give the map a moment, then try again.",
+    "unexpected": "Something interrupted this quiet moment. Please try again, or reload the page to begin afresh.",
+    "windowError": "This little corner of the world needs a fresh start. Please reload the page and try again.",
+    "unhandledPromise": "That moment didn't quite come together. Please try again, or reload the page.",
+    "browserIdCopied": "Browser ID copied.",
+    "browserIdCopyFailed": "Could not copy. Please select and copy the ID manually."
+  },
+  "emailVerify": {
+    "checking": {
+      "title": "Verifying your email"
+    },
+    "success": {
+      "title": "Your email is verified",
+      "body": "You can now leave a thought on the map.",
+      "close": "You can close this tab."
+    },
+    "invalid": {
+      "title": "This verification link is invalid",
+      "body": "This link is no longer available. If your account is still awaiting verification, sign in to see if you can request another link."
+    },
+    "unavailable": {
+      "title": "We couldn't verify your email just now",
+      "body": "Please try again in a moment."
+    },
+    "retry": "Try again",
+    "backToMap": "Back to the map"
+  },
+  "clientAuth": {
+    "loginTitle": "A place for your thoughts",
+    "loginIntro": "Sign in to leave a moment on the map. Your words will still appear without a name.",
+    "registerTitle": "Begin with a little hello",
+    "registerIntro": "Create an account, then confirm your email before leaving your first thought.",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "login": "Sign in",
+    "register": "Create account",
+    "logout": "Sign out",
+    "logoutHint": "Click to sign out",
+    "toLogin": "Already have an account? Sign in",
+    "toRegister": "New here? Create an account",
+    "showPassword": "Show password",
+    "showConfirmPassword": "Show confirmation password",
+    "hidePassword": "Hide password",
+    "hideConfirmPassword": "Hide confirmation password",
+    "validationRequired": "Please fill in this field.",
+    "validationEmail": "Please enter a valid email address.",
+    "validationPassword": "Use a password between 8 and 128 characters.",
+    "validationPasswordMatch": "Passwords must match.",
+    "unverifiedTitle": "One small step before you begin",
+    "unverifiedBody": "We just sent a verification email. Check your email for our verification link.",
+    "verificationDeadline": "Please verify your account within seven days of registration, or it will be deleted.",
+    "resend": "Send the link again",
+    "resendSending": "Sending the verification link",
+    "resendWaiting": "Waiting to send the link again",
+    "alreadyVerified": "Already verified? Click here",
+    "sendLimit": "Verification email limit reached. You can still use a link already in your inbox until your account's verification deadline.",
+    "emailSent": "A verification link is on its way. Take a look in your inbox or spam folder.",
+    "cooldownTitle": "Let this moment settle",
+    "cooldownBody": "Your thought has found its place. Pause for a little while before leaving another.",
+    "cooldownDraftBody": "Take a little pause before leaving another thought.",
+    "cooldownRemaining": "You can leave another thought in",
+    "draftSaved": "Your draft is saved in this browser.",
+    "draftStorageUnavailable": "Your draft is only in this tab. Reloading will clear it.",
+    "daily-limitTitle": "A little space for tomorrow",
+    "daily-limitBody": "You've left your moments for today. Come back another day with something new to share.",
+    "suspendedTitle": "A quiet pause",
+    "suspendedBody": "Your account is taking a seven-day pause from leaving thoughts. You can still wander through the map and revisit your moments.",
+    "suspensionExpiry": "You can leave thoughts again after {date}.",
+    "bannedTitle": "Your words need a pause here",
+    "bannedBody": "This account can no longer leave thoughts. The map is still open for you to explore. If you think this is a mistake, please get in touch.",
+    "contact": "Get in touch",
+    "appealSubject": "Dear World — account review",
+    "appealBody": "Hello Dear World,\n\nPlease review the restriction on my account.\nAccount reference: {id}\nEmail: {email}\n\nThank you.",
+    "retry": "Try again",
+    "privacy": "Your account details stay private, and thoughts are shared anonymously. Read our <policy>privacy note</policy>.",
+    "privacyTitle": "A little about privacy",
+    "privacyBody": "Your email stays private and is used for your account and verification emails. We use essential cookies to keep you signed in. Security checks help protect sign-in and registration from automated abuse and may process information about your browser and device. The thoughts and places you share are public, without your name or exact posting time.",
+    "privacyCloudflare": "Cloudflare Turnstile Privacy Addendum",
+    "backToMap": "Back to the map",
+    "errors": {
+      "authRateLimited": "Too many attempts failed. Please try again later.",
+      "credentials": "The email or password doesn't match. Please try again.",
+      "emailExists": "That email already has an account. Please sign in instead.",
+      "validation": "Please check your email and password.",
+      "unavailable": "We couldn't reach this quiet corner just now. Please try again later.",
+      "captchaUnavailable": "We couldn't complete the browser check. Please try again later.",
+      "emailFailed": "Your account is ready, but the mail system have a little trouble. Please retry later.",
+      "emailQuotaExceeded": "The mail system is overloaded right now :( Please try again later.",
+      "resendCooldown": "Please give the last email a moment to arrive before trying again.",
+      "alreadyVerified": "Your email is already verified.",
+      "unauthorized": "Please sign in again to continue.",
+      "forbidden": "This action is not available.",
+      "emailDomainInvalid": "This email domain doesn't appear to accept mail. Please check your email address.",
+      "emailDnsTemporary": "We couldn't check your email domain just now. Please try again."
+    },
+    "openSidebar": "Leave a thought",
+    "closeSidebar": "Close writing sidebar",
+    "checkingEmailTitle": "We're checking your email",
+    "checkingEmailBody": "Just a moment while we check your mail validity.",
+    "refreshingSessionTitle": "Refreshing your sign-in session",
+    "refreshingSessionBody": "Please wait a moment",
+    "editEmail": "Edit email"
+  }
+}

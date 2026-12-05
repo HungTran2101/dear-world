@@ -1,0 +1,31 @@
+.errorModal {
+  &-overlay {
+    z-index: 100;
+    background: #7776763d;
+    backdrop-filter: blur(5px);
+  }
+
+  &-content {
+    z-index: 101;
+    width: min(26rem, calc(100% - 2rem));
+    padding: 2rem;
+    border-radius: 1.5rem;
+    text-align: center;
+  }
+
+  &-icon {
+    margin: 0 auto 1rem;
+    color: var(--color-error);
+  }
+
+  &-title {
+    font-size: 1.2rem;
+    font-weight: 500;
+  }
+
+  &-description {
+    margin: 1rem 0;
+    color: var(--color-text-muted);
+    line-height: 1.7;
+  }
+}

@@ -1,0 +1,41 @@
+.liquid-glass2 {
+  --glass-color: 255, 255, 255;
+  --blur-size: 6px;
+
+  position: relative;
+
+  // isolation: isolate;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 20%);
+  backdrop-filter: blur(var(--blur-size));
+}
+
+.liquid-glass2:focus {
+  outline: none;
+}
+
+.liquid-glass2::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 13px -2px rgb(var(--glass-color));
+  background-color: rgb(var(--glass-color), 0.17);
+}
+
+.gradient-text {
+  --color1: var(--primary-color);
+  --color2: var(--secondary-color);
+
+  place-self: center;
+  background: linear-gradient(90deg, var(--color1), var(--color2), var(--color1)) -100% / 200%;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2s linear infinite
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100%
+  }
+}
