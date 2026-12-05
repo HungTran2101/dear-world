@@ -206,6 +206,16 @@ export function SubmissionsPage({ permission }: CmsPageProps) {
       ),
     },
     {
+      key: "rejectReason",
+      title: t("submission.rejectReason"),
+      width: 240,
+      render: (_, row) => row.rejectReason ? (
+        <span className="block max-w-64 truncate" title={row.rejectReason}>
+          {row.rejectReason}
+        </span>
+      ) : "—",
+    },
+    {
       key: "createdBy",
       align: "center",
       title: t("common.createdBy"),

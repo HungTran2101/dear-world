@@ -30,7 +30,7 @@ const verdicts = ["allow", "reject", "review"] as const;
 const envelopeSchema = z.object({
   choices: z.tuple([z.object({
     finish_reason: z.literal("stop"),
-    message: z.object({ content: z.string() }),
+    message: z.object({ content: z.string(), reasoning: z.unknown().optional() }),
   })]),
 });
 const resultsSchema = z.object({ results: z.array(z.unknown()) });
@@ -115,9 +115,14 @@ async function requestSafeguard(input: string, apiKey: string, logPath?: string)
     const envelope = envelopeSchema.safeParse(payload);
     if (!envelope.success) return { kind: "failed", reason: "Unexpected Safeguard response" } as const;
 
-    const results = resultsSchema.safeParse(JSON.parse(envelope.data.choices[0].message.content));
+    const { content, reasoning } = envelope.data.choices[0].message;
+    const results = resultsSchema.safeParse(JSON.parse(content));
     if (!results.success) return { kind: "failed", reason: "Unexpected Safeguard verdicts" } as const;
-    return { kind: "received", results: results.data.results } as const;
+    return {
+      kind: "received",
+      results: results.data.results,
+      reasoning: typeof reasoning === "string" && reasoning.trim() ? reasoning : undefined,
+    } as const;
   } catch (error) {
     const reason = signal.aborted
       ? "Safeguard request timed out"
@@ -166,7 +171,15 @@ export async function moderateSafeguardSubmissions(prisma: ModerationDatabase, a
   const updates = verdicts.filter((verdict) => versions[verdict].length).map((verdict) =>
     prisma.submission.updateMany({
       where: { ...pending, OR: versions[verdict] },
-      data: { ...updatesByVerdict[verdict], moderateState: "layer_3_checked", updatedBy: "Layer 3" },
+      data: {
+        ...updatesByVerdict[verdict],
+        moderateState: "layer_3_checked",
+        updatedBy: "Layer 3",
+        // Groq trả reasoning cho cả batch; lưu nguyên văn để staff đọc khi xem lại các bài reject hoặc review.
+        ...((verdict === "reject" || verdict === "review") && moderation.reasoning
+          ? { rejectReason: moderation.reasoning }
+          : {}),
+      },
     }),
   );
   const outcomes = await prisma.$transaction(updates);

@@ -74,22 +74,33 @@ export async function moderatePendingSubmissions(
   const moderation = await requestModeration(input, apiKey);
   if (moderation.kind === "failed") return moderation;
 
-  const candidates = rows.slice(0, input.length);
-  type Version = Pick<(typeof candidates)[number], "id" | "updated_at">;
-  const flagged: Version[] = [];
+  type Version = Pick<(typeof rows)[number], "id" | "updated_at">;
+  const flagged = new Map<string, Version[]>();
   const clear: Version[] = [];
-  candidates.forEach(({ id, updated_at }, index) => {
-    const group = moderation.results[index].flagged ? flagged : clear;
+  moderation.results.forEach(({ flagged: isFlagged, categories }, index) => {
+    const { id, updated_at } = rows[index];
+    if (!isFlagged) {
+      clear.push({ id, updated_at });
+      return;
+    }
+    const reason = Object.keys(categories).filter((category) => categories[category] === true).join(", ");
+    const group = flagged.get(reason) ?? [];
     group.push({ id, updated_at });
+    flagged.set(reason, group);
   });
 
   let updated = 0;
   try {
     // Đối chiếu phiên bản đã gửi để không ghi đè quyết định CMS trong lúc chờ Omni.
-    const updates = [];
-    if (flagged.length) updates.push(prisma.submission.updateMany({
-      where: { ...pending, OR: flagged },
-      data: { status: "unpublished", validity: "invalid", moderateState: "layer_2_checked", updatedBy: "Layer 2" },
+    const updates = Array.from(flagged, ([reason, versions]) => prisma.submission.updateMany({
+      where: { ...pending, OR: versions },
+      data: {
+        status: "unpublished",
+        validity: "invalid",
+        moderateState: "layer_2_checked",
+        updatedBy: "Layer 2",
+        ...(reason ? { rejectReason: reason } : {}),
+      },
     }));
     if (clear.length) updates.push(prisma.submission.updateMany({
       where: { ...pending, OR: clear },

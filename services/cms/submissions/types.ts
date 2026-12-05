@@ -10,6 +10,7 @@ export interface CmsSubmissionRecord {
   status: SubmissionStatus;
   validity: SubmissionValidity;
   moderateState: SubmissionModerateState;
+  rejectReason: string | null;
   createdBy: string;
   createdFrom: "cms" | "client";
   createdAt: string;

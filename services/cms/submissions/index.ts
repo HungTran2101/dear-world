@@ -7,6 +7,7 @@ import type {
 } from "@/services/shared/types";
 import type {
   SubmissionCreateValues,
+  SubmissionModerationValues,
   SubmissionUpdateValues,
 } from "@/services/schemas";
 import { listQuery } from "@/services/query-state";
@@ -49,7 +50,7 @@ export function updateCmsSubmission(
 }
 export function bulkModerateCmsSubmissions(
   ids: string[],
-  body: SubmissionUpdateValues,
+  body: SubmissionModerationValues,
   options?: ApiRequestOptions,
 ) {
   return cmsRequest<CmsSuccessResponse>("/submissions/bulk-moderate", {

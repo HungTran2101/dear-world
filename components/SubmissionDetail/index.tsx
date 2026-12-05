@@ -30,8 +30,9 @@ import {
 } from "@/services/constant";
 import { permissions } from "@/services/permission";
 import {
-  submissionCreateSchema,
+  submissionEditorSchema,
   type SubmissionCreateValues,
+  type SubmissionEditorValues,
   type SubmissionUpdateValues,
 } from "@/services/schemas";
 import type { CmsPageProps } from "@/services/shared/types";
@@ -64,7 +65,8 @@ function SubmissionEditor({
   const canValidity = permission.custom.includes(
     permissions.SUBMISSION_UPDATE_VALIDITY,
   );
-  const canSave = id ? canStatus || canValidity : permission.create;
+  const canEditReason = permission.update;
+  const canSave = id ? canStatus || canValidity || canEditReason : permission.create;
   const query = useQuery({
     queryKey: ["cms", "submission", id],
     queryFn: ({ signal }) => getCmsSubmission(id!, { signal }),
@@ -77,20 +79,22 @@ function SubmissionEditor({
     handleSubmit,
     setError: setFieldError,
     setFocus,
-    formState: { errors, isSubmitting: formSubmitting },
-  } = useForm<SubmissionCreateValues>({
-    resolver: yupResolver(submissionCreateSchema),
+    formState: { dirtyFields, errors, isSubmitting: formSubmitting },
+  } = useForm<SubmissionEditorValues>({
+    resolver: yupResolver(submissionEditorSchema),
     defaultValues: {
       description: "",
       lat: 0,
       lng: 0,
       status: DEFAULT_SUBMISSION_STATUS,
       validity: DEFAULT_SUBMISSION_VALIDITY,
+      rejectReason: "",
     },
   });
   useEffect(() => {
     if (query.data && !hydrated.current) {
-      reset(query.data);
+      const { description, lat, lng, status, validity, rejectReason } = query.data;
+      reset({ description, lat, lng, status, validity, rejectReason: rejectReason ?? "" });
       hydrated.current = true;
     }
   }, [query.data, reset]);
@@ -99,14 +103,17 @@ function SubmissionEditor({
   const backHref = `${ROUTE_PATHS.SUBMISSIONS}${listParams.size ? `?${listParams}` : ""}`;
   const title = t(id ? "submission.detailTitle" : "submission.createTitle");
   const save = useMutation({
-    mutationFn: ({ values, change }: {
+    mutationFn: async ({ values, change }: {
       values: SubmissionCreateValues;
       change: SubmissionUpdateValues;
-    }) => confirmPublish(
-      () => id ? updateCmsSubmission(id, change) : createCmsSubmission(values),
-      [id && query.data ? query.data : values],
-      change,
-    ),
+    }) => {
+      const submit = () => id ? updateCmsSubmission(id, change) : createCmsSubmission(values);
+      if (id && !change.status && !change.validity) {
+        await submit();
+        return true;
+      }
+      return confirmPublish(submit, [id && query.data ? query.data : values], change);
+    },
     onMutate: () => setError(null),
     onSuccess: async (completed) => {
       if (!completed) return;
@@ -183,21 +190,22 @@ function SubmissionEditor({
             <form
               id="cms-submission-form"
               className="cms-form"
-              onSubmit={handleSubmit((values) => {
+              onSubmit={handleSubmit(({ rejectReason, ...values }) => {
                 if (!canSave || save.isPending) return;
                 const change: SubmissionUpdateValues = {
-                  ...(canStatus && values.status !== query.data?.status
+                  ...(canStatus && dirtyFields.status && values.status !== query.data?.status
                     ? { status: values.status }
                     : {}),
-                  ...(canValidity && values.validity !== query.data?.validity
+                  ...(canValidity && dirtyFields.validity && values.validity !== query.data?.validity
                     ? { validity: values.validity }
                     : {}),
+                  ...(canEditReason && dirtyFields.rejectReason ? { rejectReason } : {}),
                 };
-                if (id && !change.status && !change.validity) return;
+                if (id && !change.status && !change.validity && change.rejectReason === undefined) return;
                 save.mutate({ values, change });
               })}
             >
-              <fieldset disabled={isSubmitting || !canSave}>
+              <fieldset disabled={isSubmitting || (!id && !canSave)}>
                 <div className="grid grid-cols-2 gap-x-4">
                   {(["lat", "lng"] as const).map((field) => (
                     <Field className="cms-field" key={field} data-invalid={Boolean(errors[field]?.message)}>
@@ -242,76 +250,96 @@ function SubmissionEditor({
                     {errors.description?.message && text(errors.description.message)}
                   </FieldError>
                 </Field>
-                <Field className="cms-field" data-invalid={Boolean(errors.status?.message)}>
-                  <FieldLabel htmlFor="submission-status" required>{t("submission.status")}</FieldLabel>
-                  <Controller
-                    name="status"
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        allowClear={false}
-                        ref={field.ref}
-                        onBlur={field.onBlur}
-                        value={field.value}
-                        onValueChange={(value) => {
-                          // Radix có thể phát giá trị rỗng khi đồng bộ form; trạng thái luôn phải có giá trị.
-                          if (value) field.onChange(value);
-                        }}
-                        aria-invalid={Boolean(errors.status)}
-                        aria-describedby={
-                          errors.status?.message ? "submission-status-error" : undefined
-                        }
-                        id="submission-status"
-                        aria-required="true"
-                        popupClassName="cms-popup"
-                        disabled={!canStatus || !canSave || isSubmitting}
-                        options={SUBMISSION_STATUSES.map((value) => ({
-                          value,
-                          label: t(`submission.statuses.${value}`),
-                        }))}
-                      />
-                    )}
-                  />
-                  <FieldError id="submission-status-error">
-                    {errors.status?.message && text(errors.status.message)}
-                  </FieldError>
-                </Field>
-                <Field className="cms-field" data-invalid={Boolean(errors.validity?.message)}>
-                  <FieldLabel htmlFor="submission-validity" required>{t("submission.validity")}</FieldLabel>
-                  <Controller
-                    name="validity"
-                    control={control}
-                    render={({ field }) => (
-                      <Select
-                        allowClear={false}
-                        ref={field.ref}
-                        onBlur={field.onBlur}
-                        value={field.value}
-                        onValueChange={(value) => {
-                          // Radix có thể phát giá trị rỗng khi đồng bộ form; trạng thái luôn phải có giá trị.
-                          if (value) field.onChange(value);
-                        }}
-                        aria-invalid={Boolean(errors.validity)}
-                        aria-describedby={
-                          errors.validity?.message
-                            ? "submission-validity-error"
-                            : undefined
-                        }
-                        id="submission-validity"
-                        aria-required="true"
-                        popupClassName="cms-popup"
-                        disabled={!canValidity || !canSave || isSubmitting}
-                        options={SUBMISSION_VALIDITIES.map((value) => ({
-                          value,
-                          label: t(`submission.validities.${value}`),
-                        }))}
-                      />
-                    )}
-                  />
-                  <FieldError id="submission-validity-error">
-                    {errors.validity?.message && text(errors.validity.message)}
-                  </FieldError>
-                </Field>
+                <div className="grid grid-cols-1 gap-x-4 lg:grid-cols-2">
+                  <Field className="cms-field" data-invalid={Boolean(errors.status?.message)}>
+                    <FieldLabel htmlFor="submission-status" required>{t("submission.status")}</FieldLabel>
+                    <Controller
+                      name="status"
+                      control={control}
+                      render={({ field }) => (
+                        <Select
+                          allowClear={false}
+                          ref={field.ref}
+                          onBlur={field.onBlur}
+                          value={field.value}
+                          onValueChange={(value) => {
+                            // Radix có thể phát giá trị rỗng khi đồng bộ form; trạng thái luôn phải có giá trị.
+                            if (value) field.onChange(value);
+                          }}
+                          aria-invalid={Boolean(errors.status)}
+                          aria-describedby={
+                            errors.status?.message ? "submission-status-error" : undefined
+                          }
+                          id="submission-status"
+                          aria-required="true"
+                          popupClassName="cms-popup"
+                          disabled={!canStatus || !canSave || isSubmitting}
+                          options={SUBMISSION_STATUSES.map((value) => ({
+                            value,
+                            label: t(`submission.statuses.${value}`),
+                          }))}
+                        />
+                      )}
+                    />
+                    <FieldError id="submission-status-error">
+                      {errors.status?.message && text(errors.status.message)}
+                    </FieldError>
+                  </Field>
+                  <Field className="cms-field" data-invalid={Boolean(errors.validity?.message)}>
+                    <FieldLabel htmlFor="submission-validity" required>{t("submission.validity")}</FieldLabel>
+                    <Controller
+                      name="validity"
+                      control={control}
+                      render={({ field }) => (
+                        <Select
+                          allowClear={false}
+                          ref={field.ref}
+                          onBlur={field.onBlur}
+                          value={field.value}
+                          onValueChange={(value) => {
+                            // Radix có thể phát giá trị rỗng khi đồng bộ form; trạng thái luôn phải có giá trị.
+                            if (value) field.onChange(value);
+                          }}
+                          aria-invalid={Boolean(errors.validity)}
+                          aria-describedby={
+                            errors.validity?.message
+                              ? "submission-validity-error"
+                              : undefined
+                          }
+                          id="submission-validity"
+                          aria-required="true"
+                          popupClassName="cms-popup"
+                          disabled={!canValidity || !canSave || isSubmitting}
+                          options={SUBMISSION_VALIDITIES.map((value) => ({
+                            value,
+                            label: t(`submission.validities.${value}`),
+                          }))}
+                        />
+                      )}
+                    />
+                    <FieldError id="submission-validity-error">
+                      {errors.validity?.message && text(errors.validity.message)}
+                    </FieldError>
+                  </Field>
+                </div>
+                {id && (
+                  <Field className="cms-field" data-invalid={Boolean(errors.rejectReason?.message)}>
+                    <FieldLabel htmlFor="submission-reject-reason">{t("submission.rejectReason")}</FieldLabel>
+                    <Textarea
+                      id="submission-reject-reason"
+                      rows={4}
+                      readOnly={!canEditReason}
+                      aria-invalid={Boolean(errors.rejectReason)}
+                      aria-describedby={
+                        errors.rejectReason?.message ? "submission-reject-reason-error" : undefined
+                      }
+                      {...register("rejectReason")}
+                    />
+                    <FieldError id="submission-reject-reason-error">
+                      {errors.rejectReason?.message && text(errors.rejectReason.message)}
+                    </FieldError>
+                  </Field>
+                )}
               </fieldset>
               {query.data && (
                 <div className="rounded-lg border border-border bg-muted/30 p-4 sm:p-5">

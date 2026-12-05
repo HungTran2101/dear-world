@@ -12,6 +12,7 @@ model Submission {
   status          SubmissionStatus   @default(published)
   validity        SubmissionValidity @default(need_inspect)
   moderateState   SubmissionModerateState @default(uncheck)
+  rejectReason    String?
   createdBy       String             @default("client")
   createdFrom     SubmissionSource   @default(client)
   updatedBy       String?

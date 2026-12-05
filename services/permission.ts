@@ -10,6 +10,7 @@ export const permissions = {
   DASHBOARD_SHOW: "dashboard.show",
   SUBMISSION_SHOW: "submission.show",
   SUBMISSION_CREATE: "submission.create",
+  SUBMISSION_UPDATE: "submission.update",
   SUBMISSION_DELETE: "submission.delete",
   SUBMISSION_UPDATE_STATUS: "submission.updateSubmissionStatus",
   SUBMISSION_UPDATE_VALIDITY: "submission.updateSubmissionValidity",
@@ -86,6 +87,7 @@ export const permissionModules: readonly PermissionModule[] = [
     defaults: {
       show: permissions.SUBMISSION_SHOW,
       create: permissions.SUBMISSION_CREATE,
+      update: permissions.SUBMISSION_UPDATE,
       delete: permissions.SUBMISSION_DELETE,
     },
     custom: [permissions.SUBMISSION_UPDATE_STATUS, permissions.SUBMISSION_UPDATE_VALIDITY],
@@ -141,6 +143,7 @@ const ROLE_PERMISSION_RULES: PermissionRules = {
 const SUBMISSION_PERMISSION_RULES: PermissionRules = {
   show: permissions.SUBMISSION_SHOW,
   create: permissions.SUBMISSION_CREATE,
+  update: permissions.SUBMISSION_UPDATE,
   delete: permissions.SUBMISSION_DELETE,
   custom: [permissions.SUBMISSION_UPDATE_STATUS, permissions.SUBMISSION_UPDATE_VALIDITY],
 };
