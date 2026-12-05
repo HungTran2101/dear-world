@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "moderation-omni": {
+      "schedule": "*/30 * * * *",
+      "path": "/api/internal/moderation/omni",
+      "requestMethod": "POST"
+    },
+    "moderation-safeguard": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/internal/moderation/safeguard",
+      "requestMethod": "POST"
+    }
+  }
+}
