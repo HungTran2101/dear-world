@@ -16,7 +16,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import MapLoading from "@/components/shared/MapLoading";
 import { createSpaceScene } from "./spaceScene";
-import { getSpaceMinZoom, SPACE_DETAIL_MIN_ZOOM } from "./spaceStyle";
+import { getSpaceMinZoom, SPACE_DETAIL_MIN_ZOOM, SPACE_FADE_END_ZOOM } from "./spaceStyle";
 import {
   addSubmissionLayers,
   CLUSTER_MAX_ZOOM,
@@ -32,7 +32,7 @@ import Attribution from "./Attribution";
 const CARTO_BASEMAP_API_KEY = process.env.NEXT_PUBLIC_CARTO_BASEMAP_API_KEY?.trim();
 const LOADER_EXIT_DELAY_MS = 2100;
 const INITIAL_MAP_CENTER: [number, number] = [106, 16];
-const INITIAL_MAP_ZOOM = 5.5;
+const INITIAL_MAP_ZOOM = SPACE_FADE_END_ZOOM;
 const MAP_ENTRY_ZOOM = INITIAL_MAP_ZOOM + 0.5;
 const MAP_ENTRY_ANIMATION_MS = 2500;
 const SUBMISSION_ZOOM_DURATION_MS = 700;
@@ -68,6 +68,7 @@ export default function MapView() {
   const closeThoughtModal = useSystemStore((state) => state.closeThoughtModal);
 
   const [showLoader, setShowLoader] = useState(true);
+  const [showSatelliteCredit, setShowSatelliteCredit] = useState(false);
   const [submissionsError, setSubmissionsError] = useState(false);
   const [submissionsRetry, setSubmissionsRetry] = useState(0);
   useEffect(() => {
@@ -137,6 +138,7 @@ export default function MapView() {
     let destroyed = false;
     let clearTimeStyle: (() => void) | undefined;
     let clearSpaceScene: (() => void) | undefined;
+    let clearSatelliteCredit: (() => void) | undefined;
     const previousTimeStage = document.documentElement.getAttribute("data-map-time");
     const previousDarkMode = document.documentElement.classList.contains("dark");
 
@@ -171,6 +173,11 @@ export default function MapView() {
           return { url };
         },
       });
+      // Hiện ghi công cả khi ảnh vệ tinh mới bắt đầu xuất hiện trong đoạn chuyển tiếp.
+      const syncSatelliteCredit = () => setShowSatelliteCredit(map.getZoom() < SPACE_FADE_END_ZOOM);
+      map.on("zoom", syncSatelliteCredit);
+      syncSatelliteCredit();
+      clearSatelliteCredit = () => map.off("zoom", syncSatelliteCredit);
       if (spaceRef.current) clearSpaceScene = createSpaceScene(map, spaceRef.current);
 
       let timeCheckTimeout: number;
@@ -298,6 +305,7 @@ export default function MapView() {
       destroyed = true;
       clearTimeStyle?.();
       clearSpaceScene?.();
+      clearSatelliteCredit?.();
       if (previousTimeStage === null) delete document.documentElement.dataset.mapTime;
       else document.documentElement.setAttribute("data-map-time", previousTimeStage);
       document.documentElement.classList.toggle("dark", previousDarkMode);
@@ -517,17 +525,19 @@ export default function MapView() {
           <div className="mapView-sunRayGlow" />
         </div>
       </div>
-      <Attribution />
-      {submissionsError && (
-        <RefractiveGlass>
-          <div className="mapView-submissionsError" role="status">
-            <p>{t("submissionsLoadError")}</p>
-            <Button type="button" onClick={() => setSubmissionsRetry((value) => value + 1)}>
-              {t("retry")}
-            </Button>
-          </div>
-        </RefractiveGlass>
-      )}
+      <div className="mapView-footer">
+        {submissionsError && (
+          <RefractiveGlass>
+            <div className="mapView-submissionsError" role="status">
+              <p>{t("submissionsLoadError")}</p>
+              <Button type="button" onClick={() => setSubmissionsRetry((value) => value + 1)}>
+                {t("retry")}
+              </Button>
+            </div>
+          </RefractiveGlass>
+        )}
+        <Attribution showSatelliteCredit={showSatelliteCredit} />
+      </div>
       {showLoader && <MapLoading isExiting={mapReady} />}
       <ThoughtModal
         open={thoughtModalOpen}

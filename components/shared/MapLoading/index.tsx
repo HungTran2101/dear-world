@@ -1,6 +1,8 @@
+"use client";
+
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-import { CSSProperties } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 
 const clouds = [
   {
@@ -106,16 +108,16 @@ const clouds = [
 ];
 
 const cloudAssets = [
-  "/assets/clouds/cloud_1.webp",
-  "/assets/clouds/cloud_2.webp",
-  "/assets/clouds/cloud_3.webp",
-  "/assets/clouds/cloud_4.webp",
-  "/assets/clouds/cloud_5.webp",
-  "/assets/clouds/cloud_6.webp",
-  "/assets/clouds/cloud_7.webp",
-  "/assets/clouds/cloud_8.webp",
-  "/assets/clouds/cloud_9.webp",
-  "/assets/clouds/cloud_10.webp",
+  "/assets/clouds/cloud-01.webp",
+  "/assets/clouds/cloud-02.webp",
+  "/assets/clouds/cloud-03.webp",
+  "/assets/clouds/cloud-04.webp",
+  "/assets/clouds/cloud-05.webp",
+  "/assets/clouds/cloud-06.webp",
+  "/assets/clouds/cloud-07.webp",
+  "/assets/clouds/cloud-08.webp",
+  "/assets/clouds/cloud-09.webp",
+  "/assets/clouds/cloud-10.webp",
 ];
 
 interface MapLoadingProps {
@@ -124,6 +126,13 @@ interface MapLoadingProps {
 }
 
 const MapLoading = ({ children, isExiting = false }: MapLoadingProps) => {
+  const [selectedCloudAssets, setSelectedCloudAssets] = useState(cloudAssets);
+
+  useEffect(() => {
+    // Chọn ảnh sau khi hydrate để HTML ban đầu khớp với máy chủ. Mỗi vị trí có thể chọn trùng ảnh.
+    setSelectedCloudAssets(clouds.map(() => cloudAssets[Math.floor(Math.random() * cloudAssets.length)]));
+  }, []);
+
   return (
     <div
       className={cn("mapLoading", isExiting && "is-exiting")}
@@ -145,12 +154,11 @@ const MapLoading = ({ children, isExiting = false }: MapLoadingProps) => {
         return (
           <Image
             key={index}
-            // Thứ tự mây cố định để nền SSR và lần hydrate đầu tiên luôn khớp nhau.
-            src={cloudAssets[index]}
+            src={selectedCloudAssets[index]}
             alt=""
             aria-hidden="true"
             width={500}
-            height={500}
+            height={250}
             className={`mapLoading-cloud mapLoading-cloud--${cloud.depth}`}
             style={cloudStyle}
             loading="eager"

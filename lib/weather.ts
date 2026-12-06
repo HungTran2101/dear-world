@@ -1,3 +1,5 @@
+import "server-only";
+
 export interface WeatherResult {
   summary: string;
   code: number;
@@ -32,8 +34,7 @@ function weatherCodeToProse(code: number): string {
 }
 
 /**
- * Fetches weather data from the Open-Meteo API (free, no key required).
- * Returns an atmospheric narrative string and the raw WMO code.
+ * Lấy mã thời tiết WMO từ API miễn phí của Open-Meteo và chuyển thành mô tả ngắn.
  */
 export async function fetchWeatherAtmosphere(
   lat: number,
@@ -55,8 +56,8 @@ export async function fetchWeatherAtmosphere(
     const summary = `Posted ${weatherCodeToProse(code)}.`;
 
     return { summary, code };
-  } catch (error) {
-    console.error({ error });
+  } catch {
+    console.error("Open-Meteo forecast request failed");
     return { summary: "Posted on a quiet day.", code: 0 };
   }
 }
