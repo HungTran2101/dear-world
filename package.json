@@ -13,6 +13,7 @@
     "prisma:generate": "prisma generate",
     "cms:seed": "node --import tsx scripts/seed-cms.ts",
     "db:push": "prisma db push",
+    "db:schema:production": "node scripts/production-schema.mjs",
     "client-users:cleanup": "node --conditions=react-server --import tsx scripts/cleanup-client-users.ts",
     "submissions:moderate": "node --conditions=react-server --import tsx scripts/moderate-submissions.ts",
     "submissions:moderate:safeguard": "node --conditions=react-server --import tsx scripts/moderate-safeguard-submissions.ts"
