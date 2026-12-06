@@ -24,6 +24,8 @@ To test CMS sign-in with Docker in pre-production, run `cms:seed` with the Compo
 
 Detail pages create a record when the URL has no ID and load an existing record with `?id=...`. The server provides the initial identity to the provider-scoped CMS store. Logout and session expiry clear private query state. Cross-tab logout returns other CMS tabs to sign-in.
 
+Protected routes can show a shared loading header while the destination renders. The shared sidebar stays interactive, and the destination checks the session and route permissions before rendering protected content.
+
 ## Module behavior
 
 **Dashboard.** Summary cards count total, publicly visible, awaiting inspection, valid and invalid thoughts. Counts use creation dates and current moderation state. Publicly visible overlaps with valid. Metric links require permission to view submissions and carry the relevant status or validity filters. Summary and trend load independently. Both use calendar periods in the browser’s time zone. The trend fills empty intervals and offers an accessible data table.
@@ -72,9 +74,11 @@ Dashboard summary offers seven days, thirty days and all time. Trend has its own
 
 Each paginated CRUD table owns its header, breadcrumbs, columns, row actions, selection and table composition. Use `useCRUDPage` for list queries, URL state and deletion. Committed search, filters, page and page size survive navigation. Search and filter changes return to the first page. Empty results use page 1. Deletion clamps the current page to the available range.
 
+Pass the CRUD query's `fetching` state to the table's `loading` prop. The table shows its loading row during requests, including background refreshes of cached results. With no request in progress, the table shows the available rows or its empty state. React Query treats successful reads as fresh for 30 seconds.
+
 Every CRUD table declares `createdAt` immediately before Actions. Use `common.createdAt` and `formatDateTime` for `HH:mm dd/MM/yyyy` in the browser time zone. Center the Actions heading and cells. Navigation uses links and mutations use buttons. Icon controls need localized tooltips and accessible names.
 
-Forms use React Hook Form and shared Yup schemas. Keep labels, field errors, focus handling and pending states accessible in both languages. A detail form hydrates for its record identity and preserves edits during background refreshes. Destructive actions require confirmation. Failed mutations preserve user input or selection. The UI owns confirmation, query invalidation, navigation and logout broadcasting.
+Forms use React Hook Form and shared Yup schemas. Keep labels, field errors, focus handling and pending states accessible in both languages. Detail pages and Content filters use the same loading indicator for the initial request and later refreshes. A detail form hydrates for its record identity and restores pending edits when it reappears after a refresh. Destructive actions require confirmation. Failed mutations preserve user input or selection. The UI owns confirmation, query invalidation, navigation and logout broadcasting.
 
 The content filter forms and API share validation from `services/schemas.ts`. The module’s form value types are inferred from those schemas and exported from `services/cms/content-filters/types.ts`.
 

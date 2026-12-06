@@ -107,7 +107,7 @@ function RoleEditor({ permission, id }: CmsPageProps & { id: string | null }) {
             form="cms-role-form"
             aria-label={t(isSubmitting ? "common.saving" : "common.save")}
             loading={isSubmitting}
-            disabled={!canSave || Boolean(id && !query.data)}
+            disabled={!canSave || Boolean(id && (!query.data || query.isFetching))}
           >
             {t("common.save")}
           </Button>
@@ -126,7 +126,7 @@ function RoleEditor({ permission, id }: CmsPageProps & { id: string | null }) {
           />
         )}
         {isSystem && <p className="cms-notice">{t("role.protected")}</p>}
-        {id && query.isPending ? (
+        {id && query.isFetching ? (
           <p role="status" aria-label={t("common.loading")}>
             <LoadingDots />
           </p>

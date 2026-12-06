@@ -169,7 +169,7 @@ function FilterPanel({
   active: boolean;
   permission: CmsPageProps["permission"];
   list: Pick<ReturnType<typeof useCRUDPage<ContentFilterKeyword | ContentFilterRegex>>,
-    "search" | "currentPage" | "list" | "onSearch" | "onChangePage" | "loading" | "fetching" | "error" | "refetch">;
+    "search" | "currentPage" | "list" | "onSearch" | "onChangePage" | "fetching" | "error" | "refetch">;
 }) {
   const t = useTranslations();
   const id = useId();
@@ -243,7 +243,7 @@ function FilterPanel({
             </div>
           </div>
           {list.error && <ErrorNotice error={list.error} onRetry={() => void list.refetch()} retryLoading={list.fetching} />}
-          {list.loading ? (
+          {list.fetching ? (
             <p role="status" aria-label={t("common.loading")}><LoadingDots /></p>
           ) : rules.length ? (
             <ul className={isKeyword ? "flex flex-wrap gap-2" : "flex flex-col items-start gap-2"}>
