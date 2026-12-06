@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-import { type CSSProperties, useEffect, useState } from "react";
+import { type CSSProperties, useState } from "react";
 
 const clouds = [
   {
@@ -123,15 +123,14 @@ const cloudAssets = [
 interface MapLoadingProps {
   children?: React.ReactNode;
   isExiting?: boolean;
+  randomizeAssets?: boolean;
 }
 
-const MapLoading = ({ children, isExiting = false }: MapLoadingProps) => {
-  const [selectedCloudAssets, setSelectedCloudAssets] = useState(cloudAssets);
-
-  useEffect(() => {
-    // Chọn ảnh sau khi hydrate để HTML ban đầu khớp với máy chủ. Mỗi vị trí có thể chọn trùng ảnh.
-    setSelectedCloudAssets(clouds.map(() => cloudAssets[Math.floor(Math.random() * cloudAssets.length)]));
-  }, []);
+const MapLoading = ({ children, isExiting = false, randomizeAssets = false }: MapLoadingProps) => {
+  // Chọn ảnh ngay lần render đầu và giữ nguyên tới khi màn tải đóng. Chỉ chọn ngẫu nhiên ở nơi không SSR.
+  const [selectedCloudAssets] = useState(() => randomizeAssets
+    ? clouds.map(() => cloudAssets[Math.floor(Math.random() * cloudAssets.length)])
+    : cloudAssets);
 
   return (
     <div

@@ -538,7 +538,7 @@ export default function MapView() {
         )}
         <Attribution showSatelliteCredit={showSatelliteCredit} />
       </div>
-      {showLoader && <MapLoading isExiting={mapReady} />}
+      {showLoader && <MapLoading isExiting={mapReady} randomizeAssets />}
       <ThoughtModal
         open={thoughtModalOpen}
         submissionId={selectedThoughtId}
