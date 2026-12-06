@@ -118,7 +118,12 @@ model CmsLoginLimit {
   attempts   Int
   attemptsAt DateTime[] @default([])
   expiresAt  DateTime
+  ip         String?
+  ipKey      String?
+  username   String?
+  createdAt  DateTime?
 
   @@index([expiresAt])
+  @@index([ipKey])
   @@map("cms_login_limits")
 }

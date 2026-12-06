@@ -13,12 +13,14 @@ import { searchSchema } from "@/services/schemas";
 
 export const SearchInput = memo(function SearchInput({
   value,
+  placeholder,
   onSearch,
   navigationKey,
   loading = false,
   extraTools,
 }: {
   value: string;
+  placeholder?: string;
   onSearch: (value: string) => void;
   navigationKey: string;
   loading?: boolean;
@@ -64,7 +66,7 @@ export const SearchInput = memo(function SearchInput({
       <Input
         id={id}
         type="search"
-        placeholder={t("common.searchPlaceholder")}
+        placeholder={placeholder ?? t("common.searchPlaceholder")}
         {...searchField}
         onChange={(event) => {
           void searchField.onChange(event);

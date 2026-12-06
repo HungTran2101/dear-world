@@ -15,6 +15,7 @@ export function useCRUDPage<T>({
   filterKeys = NO_FILTERS,
   queryScope = "",
   enabled = true,
+  refetchOnReconnect,
 }: {
   queryKey: QueryKey;
   services: {
@@ -24,6 +25,7 @@ export function useCRUDPage<T>({
   filterKeys?: readonly string[];
   queryScope?: string;
   enabled?: boolean;
+  refetchOnReconnect?: boolean;
 }) {
   const searchParams = useSearchParams();
   const userId = useCmsStore(state => state.user?.id);
@@ -37,7 +39,8 @@ export function useCRUDPage<T>({
     queryFn: ({
       signal
     }) => services.listService(params, signal),
-    enabled: canFetch
+    enabled: canFetch,
+    refetchOnReconnect,
   });
   const changeQuery = useCallback((patch: Record<string, string | number>, replace = false) => {
     // Đọc URL mới nhất ngay lúc cập nhật để các thao tác liên tiếp không ghi đè nhau.
@@ -84,6 +87,7 @@ export function useCRUDPage<T>({
   }), [changeQuery, filterKeys]);
   return {
     list: query.data,
+    dataUpdatedAt: query.dataUpdatedAt,
     currentPage: query.data?.metadata.page ?? params.page,
     currentPageSize: params.pageSize,
     onChangePage,

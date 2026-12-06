@@ -14,6 +14,8 @@ Routes are under `/api/client/auth`. Client mutations require the trusted applic
 
 Both `register` and `login` require a `captchaToken` for the corresponding Turnstile action. The server verifies the token and its hostname before handling the account. A valid request body with a missing or rejected token returns `403` with `captchaRequired`. Malformed requests and requests that include a token count toward the IP limit, including successful attempts. A valid request body missing only the token uses no attempt. A Turnstile service or configuration failure returns `503` with `unavailable`.
 
+Login and registration keep separate IP counters. Registration also tracks successful account creation against its own rolling quota. The IP counters record the normalized IP for authorized staff visibility in [Rate-limited IPs](cms.md#access-and-navigation). Staff with removal permission can reset both website counters for an IP from that tab. The authentication response retains the existing `429`, `retryAt` and `Retry-After` contract.
+
 | Method and route | Contract |
 | --- | --- |
 | POST `register` | Create a client account, establish a session and request a verification email. Duplicate email returns 409. |

@@ -25,6 +25,7 @@ export const ROUTE_PATHS = {
   SUBMISSIONS: "/cms/submissions",
   CONTENT_FILTERS: "/cms/content-filters",
   CLIENT_USERS: "/cms/client-users",
+  IP_LIMITS: "/cms/ip-limits",
   CLIENT_USER_DETAIL: "/cms/client-users/detail",
   SUBMISSION_DETAIL: "/cms/submissions/detail",
   ACCOUNTS: "/cms/accounts",

@@ -16,6 +16,8 @@ model ClientAuthIpLimit {
   createdAccountsAt DateTime[] @default([])
   blockedUntil      DateTime?
   expiresAt         DateTime
+  ip                String?
+  createdAt         DateTime?
 
   @@index([expiresAt])
   @@map("client_auth_ip_limits")

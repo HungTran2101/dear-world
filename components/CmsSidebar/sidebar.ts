@@ -2,6 +2,7 @@ import { ROUTE_PATHS } from "@/services/constant";
 import { permissions, type PermissionKey } from "@/services/permission";
 import type { HTMLAttributeAnchorTarget } from "react";
 import {
+  Ban,
   Filter,
   LayoutDashboard,
   MapPin,
@@ -57,6 +58,13 @@ export const sidebarItems: SidebarItem[] = [
         href: ROUTE_PATHS.CLIENT_USERS,
         showRole: permissions.CLIENT_USER_SHOW,
         childRoutes: [ROUTE_PATHS.CLIENT_USER_DETAIL],
+      },
+      {
+        key: "ipLimits",
+        name: "nav.ipLimits",
+        icon: Ban,
+        href: ROUTE_PATHS.IP_LIMITS,
+        showRole: permissions.IP_LIMIT_SHOW,
       },
     ],
   },

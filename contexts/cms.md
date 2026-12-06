@@ -8,7 +8,7 @@ Staff sign in with a username and password. Protected pages validate the CMS ses
 
 To test CMS sign-in with Docker in pre-production, run `cms:seed` with the Compose `tools` service. It uses `DATABASE_URL` from `.env.docker` to reach the same Neon `pre-production` branch as the app. It creates the system `admin` on first run and updates its password from `CMS_INITIAL_ADMIN_PASSWORD` on subsequent runs. The local proxy supplies `X-Real-IP` and CMS sign-in uses the localhost Turnstile widget.
 
-`services/constant.ts` defines page paths. `services/permission.ts` defines permission keys, module actions, protected-route rules and landing priority. Each protected page uses `createProtectedPage` and receives its resolved permissions. The sidebar and action controls use those same rules. The landing order is Dashboard, Submissions, Content filters, Client users, Accounts, then Roles. Staff without access to any module see the no-access state.
+`services/constant.ts` defines page paths. `services/permission.ts` defines permission keys, module actions, protected-route rules and landing priority. Each protected page uses `createProtectedPage` and receives its resolved permissions. The sidebar and action controls use those same rules. The landing order is Dashboard, Submissions, Content filters, Client users, Rate-limited IPs, Accounts, then Roles. Staff without access to any module see the no-access state.
 
 | Page | Purpose |
 | --- | --- |
@@ -16,6 +16,7 @@ To test CMS sign-in with Docker in pre-production, run `cms:seed` with the Compo
 | `/cms/submissions` and `/cms/submissions/detail` | Review, create, moderate and delete thoughts |
 | `/cms/content-filters` | Manage blocked keywords and regular expressions |
 | `/cms/client-users` and `/cms/client-users/detail` | Search client accounts and manage their status |
+| `/cms/ip-limits` | View and remove active website and CMS authentication IP limits |
 | `/cms/accounts` and `/cms/accounts/detail` | Manage staff accounts, role assignments and password resets |
 | `/cms/roles` and `/cms/roles/detail` | Configure roles from the permission catalog |
 | `/cms/profile` and `/cms/profile/change-password` | View the signed-in identity and change its password |
@@ -64,6 +65,10 @@ When the CMS creates an unverified client, the shared verification sender checks
 
 The detail panel places the account email, reference and status above two sections titled Email verification and Activity and limits. Narrow screens stack the sections and move the status below the account identity. The status dropdown is at most `14rem` wide in both the detail and creation forms.
 
+**Rate-limited IPs.** Website is the default tab and lists active client sign-in and registration limits, including the account creation quota. CMS lists active rolling limits for staff sign-in per IP and per IP plus username. Each tab groups its active limits into one row per IP, shows the latest retry and expiry dates in that group and uses the earliest contributing record creation time. The dates show time remaining as of the last fetch. Reload the page or submit Search to refresh an unchanged query. Website searches by IP and CMS searches by IP or a username with an active limit. Each tab keeps its own search and pagination in the URL.
+
+`ipLimit.show` grants page and list access. Removing restrictions also requires `ipLimit.delete`. After confirmation, the API deletes all counters it can identify for that IP in the selected tab, including counters below the threshold. In both tables future requests record normalized IPs alongside the existing hashed keys. For CMS, each new login counter also records its IP grouping key and, for a pair, the normalized username. Older website records can display a hash and an estimated creation time. Older CMS counters become identifiable when a subsequent request supplies the missing information. Legacy CMS username counters that have yet to be matched continue to expire under the rolling window. CMS login clears expired CMS rows.
+
 **Accounts and roles.** Staff accounts can hold multiple roles. Account creation and editing use session-authorized role options. Password reset has its own permission. Deactivation and administrative password reset revoke sessions. A self-service password change requires the current password and revokes other sessions. Roles assign code-defined permissions through a module matrix with standard actions and module-specific extras. Assigned roles are protected from deletion.
 
 ### Dashboard periods
@@ -72,7 +77,7 @@ Dashboard summary offers seven days, thirty days and all time. Trend has its own
 
 ## Lists and forms
 
-Each paginated CRUD table owns its header, breadcrumbs, columns, row actions, selection and table composition. Use `useCRUDPage` for list queries, URL state and deletion. Committed search, filters, page and page size survive navigation. Search and filter changes return to the first page. Empty results use page 1. Deletion clamps the current page to the available range.
+Each paginated CRUD table owns its header, any breadcrumbs, columns, row actions, selection and table composition. Use `useCRUDPage` for list queries, URL state and deletion. Committed search, filters, page and page size survive navigation. Search and filter changes return to the first page. Empty results use page 1. Deletion clamps the current page to the available range.
 
 Pass the CRUD query's `fetching` state to the table's `loading` prop. The table shows its loading row during requests, including background refreshes of cached results. With no request in progress, the table shows the available rows or its empty state. React Query treats successful reads as fresh for 30 seconds.
 
@@ -109,6 +114,7 @@ CMS components call named functions from `services/cms/<module>/index.ts`. Servi
 | `submissions` | GET lists and details, POST creation, PATCH moderation, POST bulk moderation and deletion |
 | `content-filters` | GET `?kind=keyword&page=1&search=` or `?kind=regex&page=1&search=` for paginated lists, GET without `kind` for the full `{ keywords, regexes }` used by CSV export, POST creation by `kind`, POST deletion at `[kind]/[id]/delete`, POST CSV import at `[kind]/import` |
 | `client-users` | GET lists and details, POST creation, PATCH status, POST revoke-ban by ID and bulk deletion |
+| `ip-limits` | GET `[source]` with `page`, `pageSize` and `search`, POST `[source]/[id]/delete` to reset the IP group. Source is `website` or `cms`. |
 
 Paginated APIs return `{ items, metadata: { page, pageSize, total, totalPages } }` using the shared pagination types. Pages are 1-based. Empty results have zero items and one page. CMS records expose ISO creation timestamps. Staff changes to submissions, roles and accounts record the updater and update time. Audit values are for display and traceability. Authorization uses the active session.
 

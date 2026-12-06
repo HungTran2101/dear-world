@@ -62,7 +62,8 @@
     "submissions": "Khoảnh khắc",
     "contentFilters": "Bộ lọc nội dung",
     "dashboard": "Dashboard",
-    "clientUsers": "Users"
+    "clientUsers": "Users",
+    "ipLimits": "IP bị giới hạn"
   },
   "login": {
     "title": "Đăng nhập",
@@ -110,7 +111,8 @@
     "role": "Vai trò",
     "submission": "Khoảnh khắc",
     "dashboard": "Dashboard",
-    "clientUser": "Users"
+    "clientUser": "Users",
+    "ipLimit": "IP bị giới hạn"
   },
   "permissionNames": {
     "contentFilter": {
@@ -161,6 +163,31 @@
     "loginUnavailable": "Tạm thời chưa thể đăng nhập. Vui lòng thử lại sau.",
     "server": "Không thể hoàn tất yêu cầu. Vui lòng thử lại.",
     "noPagePermissions": "Liên hệ người phụ trách để được cấp quyền xem"
+  },
+  "ipLimit": {
+    "tabs": { "website": "Website", "cms": "CMS" },
+    "search": { "website": "Tìm theo IP", "cms": "Tìm theo IP hoặc tên đăng nhập" },
+    "ip": "Địa chỉ IP",
+    "hash": "Mã băm IP {hash}",
+    "restrictions": "Giới hạn đang áp dụng",
+    "blockedUntil": "Bị giới hạn đến",
+    "expiresAt": "Hết hạn bản ghi",
+    "estimatedCreatedAt": "Ước tính theo lượt sớm nhất đã ghi nhận",
+    "remainingDays": "Còn {count} ngày",
+    "remainingHours": "Còn {count} giờ",
+    "remainingMinutes": "Còn {count} phút",
+    "lessThanMinute": "Còn dưới 1 phút",
+    "expired": "Đã hết hạn",
+    "remove": "Gỡ giới hạn",
+    "removeLabel": "Gỡ giới hạn cho {identity}",
+    "confirmRemove": "Đặt lại toàn bộ bộ đếm giới hạn trong tab {source} cho {identity}?",
+    "reasons": {
+      "login": "Đăng nhập",
+      "register": "Yêu cầu đăng ký",
+      "accountCreation": "Hạn mức tạo tài khoản",
+      "cmsIp": "Đăng nhập theo IP",
+      "cmsUsername": "Đăng nhập theo IP và tên đăng nhập"
+    }
   },
   "contentFilter": {
     "keywords": "Từ khóa",
