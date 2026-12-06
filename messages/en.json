@@ -24,13 +24,12 @@
     "retry": "Try again",
     "attributionLabel": "Attribution",
     "attributionDetails": {
-      "description": "Sources and licenses for the map, satellite imagery, weather information, and cloud illustrations.",
+      "description": "Sources and licenses for the map, satellite imagery, and weather information.",
       "close": "Close",
       "osm": "© <source>OpenStreetMap contributors</source>. Map data is available under the <license>Open Database License (ODbL)</license>.",
       "carto": "© <source>CARTO</source>, using the <schema>OpenMapTiles</schema> schema. Style code: <codeLicense>BSD 3-Clause</codeLicense>. Map design: <license>CC BY 4.0</license>. Colors and labels have been adapted for Dear World. Hosted tiles are subject to the <service>CARTO Basemaps Terms</service>.",
       "eox": "<source>EOxCloudless</source> by <provider>EOX IT Services GmbH</provider> (Contains modified Copernicus Sentinel data {years})",
       "weather": "Weather data by <source>Open-Meteo</source>, licensed under <license>CC BY 4.0</license>. Weather codes are adapted into short atmospheric descriptions. API access is subject to the <service>Open-Meteo Terms of Use</service>.",
-      "clouds": "Cloud images from <source>Pngtree</source>. <license>Image license terms</license>.",
       "thirdPartyNotices": "Third-party licenses and notices",
       "disclaimerTitle": "Disclaimer"
     },

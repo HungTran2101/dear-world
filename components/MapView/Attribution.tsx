@@ -93,13 +93,6 @@ const Attribution = memo(function Attribution({ showSatelliteCredit }: { showSat
                   service: (chunks) => <a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener noreferrer">{chunks}</a>,
                 })}</p>
               </section>
-              <section aria-labelledby="map-attribution-pngtree">
-                <h3 id="map-attribution-pngtree">Pngtree</h3>
-                <p>{t.rich("attributionDetails.clouds", {
-                  source: (chunks) => <a href="https://pngtree.com/freepng/cloud-weather-climate_8186751.html" target="_blank" rel="noopener noreferrer">{chunks}</a>,
-                  license: (chunks) => <a href="https://pngtree.com/legal/terms-of-license" target="_blank" rel="noopener noreferrer">{chunks}</a>,
-                })}</p>
-              </section>
               <section aria-labelledby="map-attribution-disclaimer">
                 <h3 id="map-attribution-disclaimer">{t("attributionDetails.disclaimerTitle")}</h3>
                 <p>{t("disclaimer")}</p>
