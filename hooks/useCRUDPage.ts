@@ -91,7 +91,6 @@ export function useCRUDPage<T>({
     onDelete: async (ids: string[]) => {
       if (ids.length) await deletion.mutateAsync([...new Set(ids)]);
     },
-    loading: query.isPending,
     fetching: query.isFetching,
     deleteLoading: deletion.isPending,
     deleteRecords: deletion.mutate,

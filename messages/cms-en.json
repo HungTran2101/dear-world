@@ -235,6 +235,7 @@
     "status": "Publication status",
     "validity": "Validity",
     "moderateState": "Screening status",
+    "rejectReason": "Rejection reason",
     "createdFrom": "Created from",
     "weather": "Weather",
     "allStatuses": "All statuses",

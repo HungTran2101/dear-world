@@ -169,7 +169,7 @@ function ClientUserEditor({ permission, id }: CmsPageProps & { id: string | null
                   type="button"
                   variant="outline"
                   loading={revoke.isPending}
-                  disabled={busy}
+                  disabled={busy || query.isFetching}
                   onClick={() => revoke.mutate()}
                 >
                   {t("clientUser.revokeBan")}
@@ -181,7 +181,7 @@ function ClientUserEditor({ permission, id }: CmsPageProps & { id: string | null
                 type="submit"
                 variant="primary"
                 loading={save.isPending}
-                disabled={busy || Boolean(id && !record)}
+                disabled={busy || Boolean(id && (!record || !formReady || query.isFetching))}
               >
                 {t("common.save")}
               </Button>
@@ -201,8 +201,10 @@ function ClientUserEditor({ permission, id }: CmsPageProps & { id: string | null
         {(emailError || params.get("emailError")) && (
           <p className="cms-notice">{t("clientUser.emailError")}</p>
         )}
-        {id && (query.isPending || Boolean(record && !formReady)) ? (
-          <LoadingDots />
+        {id && (query.isFetching || Boolean(record && !formReady)) ? (
+          <p role="status" aria-label={t("common.loading")}>
+            <LoadingDots />
+          </p>
         ) : (
           (!id || record) && (
             <form

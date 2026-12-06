@@ -235,6 +235,7 @@
     "status": "Trạng thái hiển thị",
     "validity": "Độ hợp lệ",
     "moderateState": "Trạng thái lọc",
+    "rejectReason": "Lý do từ chối",
     "createdFrom": "Tạo từ",
     "weather": "Thời tiết",
     "allStatuses": "Tất cả trạng thái",

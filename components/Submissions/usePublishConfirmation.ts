@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import type {
   SubmissionCreateValues,
-  SubmissionUpdateValues,
+  SubmissionModerationValues,
 } from "@/services/schemas";
 import type { ModalApi } from "@/components/ui/modal";
 
@@ -19,7 +19,7 @@ export function usePublishConfirmation(modal: Pick<ModalApi, "confirm">) {
   return async (
     submit: () => Promise<unknown>,
     rows: Pick<SubmissionCreateValues, "status" | "validity">[],
-    change: SubmissionUpdateValues = {},
+    change: SubmissionModerationValues = {},
   ): Promise<boolean> => {
     // Xét trạng thái sau thay đổi để xác nhận trước khi gửi, kể cả thao tác hàng loạt.
     const nonValidCount = rows.filter(

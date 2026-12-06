@@ -166,15 +166,21 @@ const submissionModerationSchema = yup
   .object({
     status: submissionStatus().optional(),
     validity: submissionValidity().optional(),
+    // Cho phép các tab CMS đang mở gửi payload cũ mà không dùng trường này khi cập nhật.
+    confirmPublish: yup.mixed().nullable().optional(),
   })
   .noUnknown()
-  .strict()
-  .test("change", "errors.validation", (value) => Boolean(value.status || value.validity));
-export const submissionUpdateSchema = submissionModerationSchema.shape({
-  // Cho phép các tab CMS đang mở gửi payload cũ mà không dùng trường này khi cập nhật.
-  confirmPublish: yup.mixed().nullable().optional(),
+  .strict();
+const submissionRejectReason = () => yup.string().typeError("errors.validation");
+export const submissionEditorSchema = submissionCreateSchema.shape({
+  rejectReason: submissionRejectReason().default("").defined(),
 });
-export const submissionBulkSchema = submissionUpdateSchema
+export const submissionUpdateSchema = submissionModerationSchema
+  .shape({ rejectReason: submissionRejectReason().nullable().optional() })
+  .test("change", "errors.validation", (value) =>
+    Boolean(value.status || value.validity) || value.rejectReason !== undefined,
+  );
+export const submissionBulkSchema = submissionModerationSchema
   .shape({
     ids: recordIds(),
   })
@@ -196,8 +202,10 @@ export const submissionListSchema = listSchema.shape({
     .transform((value, original) => (original === "" ? undefined : value)),
 });
 export type SubmissionCreateValues = yup.InferType<typeof submissionCreateSchema>;
+export type SubmissionEditorValues = yup.InferType<typeof submissionEditorSchema>;
 
-export type SubmissionUpdateValues = yup.InferType<typeof submissionModerationSchema>;
+export type SubmissionModerationValues = Pick<yup.InferType<typeof submissionModerationSchema>, "status" | "validity">;
+export type SubmissionUpdateValues = Omit<yup.InferType<typeof submissionUpdateSchema>, "confirmPublish">;
 
 export const contentFilterKeywordSchema = yup.object({
   keyword: yup

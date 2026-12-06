@@ -209,7 +209,7 @@ function AccountEditor({
                   variant="outline"
                   type="button"
                   onClick={() => setResetOpen(true)}
-                  disabled={!query.data}
+                  disabled={!query.data || query.isFetching}
                 >
                   {t("account.resetPassword")}
                 </Button>
@@ -222,7 +222,7 @@ function AccountEditor({
               loading={isSubmitting}
               disabled={
                 !canSave ||
-                Boolean(id && !query.data) ||
+                Boolean(id && (!query.data || query.isFetching)) ||
                 options.isPending
               }
             >
@@ -249,7 +249,7 @@ function AccountEditor({
             }}
           />
         )}
-        {id && query.isPending ? (
+        {id && query.isFetching ? (
           <p role="status" aria-label={t("common.loading")}>
             <LoadingDots />
           </p>

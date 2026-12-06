@@ -31,7 +31,7 @@ export async function GET(
   });
 }
 
-// Login required - Permission: submission.updateSubmissionStatus / submission.updateSubmissionValidity, checked per changed field
+// Login required - Permission: submission.update / submission.updateSubmissionStatus / submission.updateSubmissionValidity, checked per changed field
 export async function PATCH(
   request: Request,
   context: RouteContext<"/api/cms/submissions/[id]">,

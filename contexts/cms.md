@@ -24,6 +24,8 @@ To test CMS sign-in with Docker in pre-production, run `cms:seed` with the Compo
 
 Detail pages create a record when the URL has no ID and load an existing record with `?id=...`. The server provides the initial identity to the provider-scoped CMS store. Logout and session expiry clear private query state. Cross-tab logout returns other CMS tabs to sign-in.
 
+Protected routes can show a shared loading header while the destination renders. The shared sidebar stays interactive, and the destination checks the session and route permissions before rendering protected content.
+
 ## Module behavior
 
 **Dashboard.** Summary cards count total, publicly visible, awaiting inspection, valid and invalid thoughts. Counts use creation dates and current moderation state. Publicly visible overlaps with valid. Metric links require permission to view submissions and carry the relevant status or validity filters. Summary and trend load independently. Both use calendar periods in the browser’s time zone. The trend fills empty intervals and offers an accessible data table.
@@ -32,7 +34,11 @@ Detail pages create a record when the URL has no ID and load an existing record 
 
 New thoughts default to `published` and `need-inspect`. Before creating or moderating thoughts into a published, non-valid state, the CMS UI confirms the affected count using the records and changes it displays. Confirming sends one request, and canceling sends none. The APIs enforce session, permissions and validation, and ignore the legacy `confirmPublish` field. Bulk moderation accepts deduplicated IDs and exactly one status or validity change. Bulk moderation and deletion are atomic.
 
+Submission list and detail records include `rejectReason` as a nullable string. The Rejection reason column shows a preview, and the detail form shows the full text. Staff with `submission.update` can change or clear the reason through the existing detail PATCH, alongside any status or validity changes they have permission to make. A blank reason is saved as `null`. Updates that omit the field preserve the current reason, including bulk moderation. Editing only the reason skips publication confirmation. The reason is private to the CMS.
+
 The automatic jobs take thoughts from both client and CMS that are `published` and `need-inspect`. Omni moves `uncheck` to `layer_2_checked`. It makes flagged thoughts `unpublished` and `invalid`. Safeguard moves eligible `layer_2_checked` thoughts to `layer_3_checked`. `allow` sets `valid`, `reject` sets `unpublished` and `invalid`, and `review` leaves the thought for staff inspection. For applied verdicts, Omni writes `Layer 2` to `updatedBy` and Safeguard writes `Layer 3`. Safeguard retries thoughts with missing, invalid, or duplicate results on a later run. The stage records which check ran, including verdicts that reject. Existing records start at `uncheck` and previously valid thoughts remain public. Both jobs skip records edited or deleted after they read the batch. On a failed request, eligible thoughts keep their states for the next run. Staff moderate directly under the existing permissions.
+
+On rejection, Omni saves the flagged category names separated by a comma and space. Safeguard saves the original `message.reasoning` string from the batch response on every thought it rejects or sends to staff review. When the provider supplies no reason, the job applies the verdict and preserves any existing reason.
 
 Vercel Schedules calls `POST /api/internal/moderation/omni` every 30 minutes and `POST /api/internal/moderation/safeguard` every 15 minutes. The route checks the bearer `CRON_SECRET` before running either job. Set the relevant provider API key and enable flag in the Vercel Production environment. The schedule can run Safeguard every five minutes on Pro by changing its expression in `vercel.json`. Check the execution history in Schedules and the batch result in Runtime Logs. Run `pnpm submissions:moderate` or `pnpm submissions:moderate:safeguard` for manual execution.
 
@@ -68,9 +74,11 @@ Dashboard summary offers seven days, thirty days and all time. Trend has its own
 
 Each paginated CRUD table owns its header, breadcrumbs, columns, row actions, selection and table composition. Use `useCRUDPage` for list queries, URL state and deletion. Committed search, filters, page and page size survive navigation. Search and filter changes return to the first page. Empty results use page 1. Deletion clamps the current page to the available range.
 
+Pass the CRUD query's `fetching` state to the table's `loading` prop. The table shows its loading row during requests, including background refreshes of cached results. With no request in progress, the table shows the available rows or its empty state. React Query treats successful reads as fresh for 30 seconds.
+
 Every CRUD table declares `createdAt` immediately before Actions. Use `common.createdAt` and `formatDateTime` for `HH:mm dd/MM/yyyy` in the browser time zone. Center the Actions heading and cells. Navigation uses links and mutations use buttons. Icon controls need localized tooltips and accessible names.
 
-Forms use React Hook Form and shared Yup schemas. Keep labels, field errors, focus handling and pending states accessible in both languages. A detail form hydrates for its record identity and preserves edits during background refreshes. Destructive actions require confirmation. Failed mutations preserve user input or selection. The UI owns confirmation, query invalidation, navigation and logout broadcasting.
+Forms use React Hook Form and shared Yup schemas. Keep labels, field errors, focus handling and pending states accessible in both languages. Detail pages and Content filters use the same loading indicator for the initial request and later refreshes. A detail form hydrates for its record identity and restores pending edits when it reappears after a refresh. Destructive actions require confirmation. Failed mutations preserve user input or selection. The UI owns confirmation, query invalidation, navigation and logout broadcasting.
 
 The content filter forms and API share validation from `services/schemas.ts`. The module’s form value types are inferred from those schemas and exported from `services/cms/content-filters/types.ts`.
 

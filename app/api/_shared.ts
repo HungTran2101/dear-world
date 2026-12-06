@@ -55,6 +55,7 @@ export function serializeSubmission(row: Submission): CmsSubmissionRecord {
     status: row.status,
     validity: serializeValidity(row.validity),
     moderateState: row.moderateState,
+    rejectReason: row.rejectReason,
     createdBy: row.createdBy,
     createdFrom: row.createdFrom,
     createdAt: row.created_at.toISOString(),
@@ -71,7 +72,9 @@ export function assertModerationPermission(
     (data.status !== undefined &&
       !checkPermission(actor.scopes, permissions.SUBMISSION_UPDATE_STATUS)) ||
     (data.validity !== undefined &&
-      !checkPermission(actor.scopes, permissions.SUBMISSION_UPDATE_VALIDITY))
+      !checkPermission(actor.scopes, permissions.SUBMISSION_UPDATE_VALIDITY)) ||
+    (data.rejectReason !== undefined &&
+      !checkPermission(actor.scopes, permissions.SUBMISSION_UPDATE))
   ) {
     throw new CmsHttpError(403, "errors.forbidden");
   }
@@ -86,6 +89,9 @@ export function submissionModerationData(
     ...(data.status !== undefined ? { status: data.status } : {}),
     ...(data.validity !== undefined
       ? { validity: toDatabaseValidity(data.validity) }
+      : {}),
+    ...(data.rejectReason !== undefined
+      ? { rejectReason: data.rejectReason?.trim() || null }
       : {}),
   };
 }

@@ -257,8 +257,7 @@ export function ClientUsersPage({ permission }: CmsPageProps) {
           onSearch={crud.onSearch}
           onChangePage={crud.onChangePage}
           onChangePageSize={crud.onChangePageSize}
-          loading={crud.loading}
-          fetching={fetching}
+          loading={fetching}
           error={crud.error}
           onRetry={() => void crud.refetch()}
           navigationKey={context}

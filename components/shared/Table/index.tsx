@@ -203,7 +203,6 @@ export function Table<T extends object>({
   onBulkAction,
   onBulkDelete,
   loading = false,
-  fetching = false,
   error,
   onRetry,
   navigationKey,
@@ -221,7 +220,6 @@ export function Table<T extends object>({
   onBulkAction?: (action: string, selectedRecords: T[]) => void | boolean | Promise<void | boolean>;
   onBulkDelete?: (selectedRowKeys: string[]) => Promise<void>;
   loading?: boolean;
-  fetching?: boolean;
   error?: unknown;
   onRetry?: () => void;
   navigationKey: string;
@@ -270,8 +268,8 @@ export function Table<T extends object>({
 
   useEffect(() => {
     // Bỏ thao tác khi tải xong hoặc chuyển sang URL đã có dữ liệu mới trong cache.
-    if (!fetching) setListAction(null);
-  }, [fetching, navigationKey]);
+    if (!loading) setListAction(null);
+  }, [loading, navigationKey]);
   const keyOf = useCallback((record: T) => String(record[rowKey]), [rowKey]);
   const selectionEnabled = Boolean(selection);
   const selectedRowKeys = selection?.selectedRowKeys ?? EMPTY_SELECTED_ROW_KEYS;
@@ -357,7 +355,7 @@ export function Table<T extends object>({
   });
   const executing = execution.isPending;
   const execute = () => {
-    if (!canExecute || executionLockRef.current || fetching) return;
+    if (!canExecute || executionLockRef.current || loading) return;
     executionLockRef.current = true;
     // Chốt action và bản ghi trước khi chờ xác nhận bất đồng bộ để không đổi mục tiêu thao tác.
     execution.mutate({
@@ -371,7 +369,7 @@ export function Table<T extends object>({
   return (
     <section
       className="cms-tableSection"
-      aria-busy={loading || fetching || executing}
+      aria-busy={loading || executing}
     >
       {!hiddenToolbar && (
         <div className="cms-tableToolbar">
@@ -379,7 +377,7 @@ export function Table<T extends object>({
             extraTools={extraTools}
             value={search}
             onSearch={handleSearch}
-            loading={fetching && listAction === "search"}
+            loading={loading && listAction === "search"}
             navigationKey={navigationKey}
           />
           {selection && (
@@ -394,7 +392,7 @@ export function Table<T extends object>({
               <Button
                 variant={action === "delete" ? "destructive" : "primary"}
                 type="button"
-                disabled={!canExecute || fetching}
+                disabled={!canExecute || loading}
                 onClick={() => void execute()}
                 aria-label={t(executing ? "common.executing" : "common.execute")}
                 loading={executing}
@@ -419,7 +417,7 @@ export function Table<T extends object>({
               }
               : undefined
           }
-          retryLoading={fetching && listAction === "retry"}
+          retryLoading={loading && listAction === "retry"}
         />
       )}
       <div
@@ -454,7 +452,7 @@ export function Table<T extends object>({
                       selectedRows.length > 0 &&
                       selectedRows.length < eligible.length
                     }
-                    disabled={!eligible.length || executing || fetching}
+                    disabled={!eligible.length || executing || loading}
                     onChange={handleSelectAll}
                   />
                   <span className="cms-fixedColumnShadow" aria-hidden="true" />
@@ -511,7 +509,7 @@ export function Table<T extends object>({
                         disabled={
                           Boolean(getCheckboxProp?.(row).disabled) ||
                           executing ||
-                          fetching
+                          loading
                         }
                         onChange={handleRowSelection}
                       />
@@ -529,7 +527,7 @@ export function Table<T extends object>({
         pagination={pagination}
         onChangePage={onChangePage}
         onChangePageSize={onChangePageSize}
-        disabled={fetching}
+        disabled={loading}
       />
       {contextHolder}
     </section>
