@@ -62,7 +62,8 @@
     "submissions": "Submissions",
     "contentFilters": "Content filters",
     "dashboard": "Dashboard",
-    "clientUsers": "Client users"
+    "clientUsers": "Client users",
+    "ipLimits": "Rate-limited IPs"
   },
   "login": {
     "title": "Sign in",
@@ -110,7 +111,8 @@
     "role": "Roles",
     "submission": "Submissions",
     "dashboard": "Dashboard",
-    "clientUser": "Client users"
+    "clientUser": "Client users",
+    "ipLimit": "Rate-limited IPs"
   },
   "permissionNames": {
     "contentFilter": {
@@ -161,6 +163,31 @@
     "loginUnavailable": "Sign-in is temporarily unavailable. Please try again later.",
     "server": "Unable to complete the request. Please try again.",
     "noPagePermissions": "Contact your supervisor for permissions view"
+  },
+  "ipLimit": {
+    "tabs": { "website": "Website", "cms": "CMS" },
+    "search": { "website": "Search by IP", "cms": "Search by IP or username" },
+    "ip": "IP address",
+    "hash": "IP hash {hash}",
+    "restrictions": "Active limits",
+    "blockedUntil": "Limited until",
+    "expiresAt": "Record expires at",
+    "estimatedCreatedAt": "Estimated from the earliest recorded attempt",
+    "remainingDays": "{count, plural, one {# day left} other {# days left}}",
+    "remainingHours": "{count, plural, one {# hour left} other {# hours left}}",
+    "remainingMinutes": "{count, plural, one {# minute left} other {# minutes left}}",
+    "lessThanMinute": "Less than 1 minute left",
+    "expired": "Expired",
+    "remove": "Remove limits",
+    "removeLabel": "Remove limits for {identity}",
+    "confirmRemove": "Reset all {source} rate-limit counters for {identity}?",
+    "reasons": {
+      "login": "Sign-in",
+      "register": "Registration requests",
+      "accountCreation": "Account creation quota",
+      "cmsIp": "Sign-in per IP",
+      "cmsUsername": "Sign-in per IP and username"
+    }
   },
   "contentFilter": {
     "keywords": "Keywords",

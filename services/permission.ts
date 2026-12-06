@@ -7,6 +7,8 @@ export const permissions = {
   CLIENT_USER_DELETE: "clientUser.delete",
   CLIENT_USER_CHANGE_STATUS: "clientUser.changeStatus",
   CLIENT_USER_REVOKE_BAN: "clientUser.revokeBan",
+  IP_LIMIT_SHOW: "ipLimit.show",
+  IP_LIMIT_DELETE: "ipLimit.delete",
   DASHBOARD_SHOW: "dashboard.show",
   SUBMISSION_SHOW: "submission.show",
   SUBMISSION_CREATE: "submission.create",
@@ -107,6 +109,11 @@ export const permissionModules: readonly PermissionModule[] = [
     custom: [permissions.CLIENT_USER_CHANGE_STATUS, permissions.CLIENT_USER_REVOKE_BAN],
   },
   {
+    key: "ipLimit",
+    defaults: { show: permissions.IP_LIMIT_SHOW, delete: permissions.IP_LIMIT_DELETE },
+    custom: [],
+  },
+  {
     key: "account",
     defaults: {
       show: permissions.ACCOUNT_SHOW,
@@ -156,6 +163,7 @@ const CLIENT_USER_PERMISSION_RULES: PermissionRules = {
 export const ROUTES_PERMISSIONS = {
   [ROUTE_PATHS.CLIENT_USERS]: CLIENT_USER_PERMISSION_RULES,
   [ROUTE_PATHS.CLIENT_USER_DETAIL]: CLIENT_USER_PERMISSION_RULES,
+  [ROUTE_PATHS.IP_LIMITS]: { show: permissions.IP_LIMIT_SHOW, delete: permissions.IP_LIMIT_DELETE },
   [ROUTE_PATHS.SUBMISSIONS]: SUBMISSION_PERMISSION_RULES,
   [ROUTE_PATHS.SUBMISSION_DETAIL]: SUBMISSION_PERMISSION_RULES,
   [ROUTE_PATHS.CONTENT_FILTERS]: {
@@ -178,6 +186,7 @@ export const CMS_LANDING_ROUTES = [
   [ROUTE_PATHS.SUBMISSIONS, permissions.SUBMISSION_SHOW],
   [ROUTE_PATHS.CONTENT_FILTERS, permissions.CONTENT_FILTER_SHOW],
   [ROUTE_PATHS.CLIENT_USERS, permissions.CLIENT_USER_SHOW],
+  [ROUTE_PATHS.IP_LIMITS, permissions.IP_LIMIT_SHOW],
   [ROUTE_PATHS.ACCOUNTS, permissions.ACCOUNT_SHOW],
   [ROUTE_PATHS.ROLES, permissions.ROLE_SHOW],
 ] as const;

@@ -194,6 +194,7 @@ export function Table<T extends object>({
   rowKey,
   pagination,
   search = "",
+  searchPlaceholder,
   onSearch,
   hiddenToolbar = false,
   onChangePage,
@@ -209,6 +210,7 @@ export function Table<T extends object>({
 }: {
   scroll?: TableScroll;
   extraTools?: ReactNode;
+  searchPlaceholder?: string;
   datasource: T[];
   columns: Column<T>[];
   rowKey: keyof T & string;
@@ -375,6 +377,7 @@ export function Table<T extends object>({
         <div className="cms-tableToolbar">
           <SearchInput
             extraTools={extraTools}
+            placeholder={searchPlaceholder}
             value={search}
             onSearch={handleSearch}
             loading={loading && listAction === "search"}

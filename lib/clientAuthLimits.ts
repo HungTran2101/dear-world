@@ -10,10 +10,11 @@ export type AuthAction = "login" | "register";
 export interface AuthIpAdmission<TAction extends AuthAction = AuthAction> {
   key: string;
   action: TAction;
+  ip: string;
 }
 type AuthIpState = Pick<
   ClientAuthIpLimit,
-  "requestsAt" | "createdAccountsAt" | "blockedUntil"
+  "requestsAt" | "createdAccountsAt" | "blockedUntil" | "ip"
 >;
 
 export function clientIp(request: Request) {
@@ -27,6 +28,14 @@ async function lockAuthIp(tx: Prisma.TransactionClient, key: string) {
   await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtextextended(${`client-auth:${key}`}, 0))`;
 }
 
+export async function clearClientAuthIpLimits(hash: string) {
+  const keys = [`login:${hash}`, `register:${hash}`];
+  await prisma.$transaction(async (tx) => {
+    for (const key of keys) await lockAuthIp(tx, key);
+    await tx.clientAuthIpLimit.deleteMany({ where: { key: { in: keys } } });
+  }, { timeout: CLIENT_LIMITS.AUTH_TRANSACTION_TIMEOUT_MS });
+}
+
 async function readAuthIpState(
   tx: Prisma.TransactionClient,
   key: string,
@@ -34,7 +43,7 @@ async function readAuthIpState(
 ): Promise<AuthIpState> {
   const row = await tx.clientAuthIpLimit.findUnique({
     where: { key },
-    select: { requestsAt: true, createdAccountsAt: true, blockedUntil: true },
+    select: { requestsAt: true, createdAccountsAt: true, blockedUntil: true, ip: true },
   });
   const recent = (dates: Date[] | undefined, windowMs: number) =>
     (dates ?? []).filter((date) => date.getTime() > now.getTime() - windowMs);
@@ -42,6 +51,7 @@ async function readAuthIpState(
     requestsAt: recent(row?.requestsAt, CLIENT_LIMITS.AUTH_REQUEST_WINDOW_MS),
     createdAccountsAt: recent(row?.createdAccountsAt, CLIENT_LIMITS.REGISTRATION_CREATION_WINDOW_MS),
     blockedUntil: row?.blockedUntil && row.blockedUntil > now ? row.blockedUntil : null,
+    ip: row?.ip ?? null,
   };
 }
 
@@ -60,7 +70,7 @@ async function persistAuthIpState(
   ));
   await tx.clientAuthIpLimit.upsert({
     where: { key },
-    create: { key, ...state, expiresAt },
+    create: { key, ...state, expiresAt, createdAt: now },
     update: { ...state, expiresAt },
   });
 }
@@ -69,22 +79,29 @@ export async function admitAuthRequest<TAction extends AuthAction>(
   request: Request,
   action: TAction,
 ): Promise<AuthIpAdmission<TAction>> {
-  const key = `${action}:${createHash("sha256").update(clientIp(request)).digest("hex")}`;
-  await checkAuthRequest({ key, action }, false);
-  return { key, action };
+  const ip = clientIp(request);
+  const key = `${action}:${createHash("sha256").update(ip).digest("hex")}`;
+  const admission = { key, action, ip };
+  await checkAuthRequest(admission, false);
+  return admission;
 }
 
 export async function countAuthRequest(admission: AuthIpAdmission) {
   await checkAuthRequest(admission, true);
 }
 
-async function checkAuthRequest({ key, action }: AuthIpAdmission, countRequest: boolean) {
+async function checkAuthRequest({ key, action, ip }: AuthIpAdmission, countRequest: boolean) {
   const retryAt = await prisma.$transaction(async (tx) => {
     await lockAuthIp(tx, key);
     const now = new Date();
     const state = await readAuthIpState(tx, key, now);
-    if (state.blockedUntil) return state.blockedUntil;
+    if (state.blockedUntil) {
+      // Nhận diện bản ghi cũ ngay cả khi lệnh chặn vẫn còn hiệu lực.
+      if (!state.ip) await tx.clientAuthIpLimit.updateMany({ where: { key, ip: null }, data: { ip } });
+      return state.blockedUntil;
+    }
     if (!countRequest) return null;
+    state.ip = ip;
     const maximum = action === "register"
       ? CLIENT_LIMITS.REGISTER_MAX_REQUESTS_PER_IP
       : CLIENT_LIMITS.LOGIN_MAX_REQUESTS_PER_IP;
@@ -129,6 +146,7 @@ export async function withRegistrationAllowance<T>(
     assertCreationAllowance(state);
     const user = await create(tx);
     const now = new Date();
+    state.ip = admission.ip;
     state.createdAccountsAt.push(now);
     state.createdAccountsAt = state.createdAccountsAt.slice(-CLIENT_LIMITS.MAX_CREATED_ACCOUNTS_PER_IP);
     // Ghi tài khoản và lần tạo thành công trong cùng transaction; lỗi sẽ rollback cả hai.
