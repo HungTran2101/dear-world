@@ -435,6 +435,7 @@ function ClientLogin({ onEmailError }: { onEmailError: (code: string | null) => 
               </button>
               <small>
                 {t.rich("privacy", {
+                  privacyLink: t("privacyLink"),
                   policy: (chunks) => (
                     <a href="/privacy">{chunks}</a>
                   ),

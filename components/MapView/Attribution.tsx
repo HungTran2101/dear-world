@@ -7,28 +7,47 @@ import { GlassButton } from "@/components/ui/glass-button";
 import { RefractiveGlass } from "@/components/ui/refractive-glass";
 import { Info, X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { memo } from "react";
+import { EOX_CLOUDLESS_URL, EOX_PROVIDER_URL, EOX_SENTINEL_YEARS } from "./spaceStyle";
 
-const Attribution = memo(function Attribution() {
+const OSM_URL = "https://www.openstreetmap.org/copyright";
+const CARTO_URL = "https://carto.com/attribution/";
+const OPENMAPTILES_URL = "https://openmaptiles.org/";
+const OPEN_METEO_URL = "https://open-meteo.com/";
+const CC_BY_URL = "https://creativecommons.org/licenses/by/4.0/";
+
+const Attribution = memo(function Attribution({ showSatelliteCredit }: { showSatelliteCredit: boolean }) {
   const t = useTranslations("map");
+  const tClientAuth = useTranslations("clientAuth");
+  const satelliteCredit = t.rich("attributionDetails.eox", {
+    source: (chunks) => <a href={EOX_CLOUDLESS_URL} target="_blank" rel="noopener noreferrer">{chunks}</a>,
+    provider: (chunks) => <a href={EOX_PROVIDER_URL} target="_blank" rel="noopener noreferrer">{chunks}</a>,
+    years: EOX_SENTINEL_YEARS,
+  });
 
   return (
     <Dialog.Root>
-      <Dialog.Trigger asChild aria-controls="map-attribution-dialog">
-        <RefractiveGlass glassThickness={20} bezelWidth={10}>
-          <Button type="button" className="mapView-attribution" aria-label={t("attributionLabel")}>
-            <span>© OpenStreetMap · CARTO · OpenMapTiles · EOX · Open-Meteo</span>
-            <Info size={12} className="size-3" aria-hidden="true" />
+      <nav className="mapView-attribution" aria-label={t("attributionLabel")}>
+        <div className="mapView-attributionLinks">
+          <a href={OSM_URL} target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
+          <a href={CARTO_URL} target="_blank" rel="noopener noreferrer">© CARTO</a>
+          <a href={OPENMAPTILES_URL} target="_blank" rel="noopener noreferrer">© OpenMapTiles</a>
+          <a href={OPEN_METEO_URL} target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+          {showSatelliteCredit && (
+            <a href={EOX_CLOUDLESS_URL} target="_blank" rel="noopener noreferrer">EOxCloudless</a>
+          )}
+        </div>
+        <Dialog.Trigger asChild>
+          <Button type="button" size="icon-xs" variant="ghost" className="mapView-attributionTrigger border-0" aria-label={t("attributionLabel")}>
+            <Info className="size-3.5" aria-hidden="true" />
           </Button>
-        </RefractiveGlass>
-      </Dialog.Trigger>
+        </Dialog.Trigger>
+      </nav>
       <Dialog.Portal>
         <Dialog.Overlay className="mapView-attributionOverlay" />
         <RefractiveGlass brightness={1.1}>
-          <Dialog.Content
-            id="map-attribution-dialog"
-            className="mapView-attributionModal"
-          >
+          <Dialog.Content className="mapView-attributionModal">
             <div className="mapView-attributionHeader">
               <Dialog.Title>{t("attributionLabel")}</Dialog.Title>
               <Dialog.Close asChild>
@@ -44,32 +63,34 @@ const Attribution = memo(function Attribution() {
               <section aria-labelledby="map-attribution-osm">
                 <h3 id="map-attribution-osm">OpenStreetMap</h3>
                 <p>{t.rich("attributionDetails.osm", {
-                  source: (chunks) => <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">{chunks}</a>,
+                  source: (chunks) => <a href={OSM_URL} target="_blank" rel="noopener noreferrer">{chunks}</a>,
                   license: (chunks) => <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">{chunks}</a>,
                 })}</p>
               </section>
               <section aria-labelledby="map-attribution-carto">
                 <h3 id="map-attribution-carto">CARTO</h3>
                 <p>{t.rich("attributionDetails.carto", {
-                  source: (chunks) => <a href="https://carto.com/attribution/" target="_blank" rel="noopener noreferrer">{chunks}</a>,
-                  schema: (chunks) => <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">{chunks}</a>,
+                  source: (chunks) => <a href={CARTO_URL} target="_blank" rel="noopener noreferrer">{chunks}</a>,
+                  schema: (chunks) => <a href={OPENMAPTILES_URL} target="_blank" rel="noopener noreferrer">{chunks}</a>,
                   codeLicense: (chunks) => <a href="https://github.com/CartoDB/basemap-styles/blob/master/LICENSE.md" target="_blank" rel="noopener noreferrer">{chunks}</a>,
-                  license: (chunks) => <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">{chunks}</a>,
+                  license: (chunks) => <a href={CC_BY_URL} target="_blank" rel="noopener noreferrer">{chunks}</a>,
+                  service: (chunks) => <a href="https://carto.com/legal/basemap-terms/" target="_blank" rel="noopener noreferrer">{chunks}</a>,
                 })}</p>
               </section>
               <section aria-labelledby="map-attribution-eox">
                 <h3 id="map-attribution-eox">EOxCloudless 2016</h3>
-                <p>{t.rich("attributionDetails.eox", {
-                  source: (chunks) => <a href="https://cloudless.eox.at" target="_blank" rel="noopener noreferrer">{chunks}</a>,
-                  provider: (chunks) => <a href="https://maps.eox.at" target="_blank" rel="noopener noreferrer">{chunks}</a>,
-                  license: (chunks) => <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">{chunks}</a>,
-                })}</p>
+                <p>
+                  {satelliteCredit}{" · "}
+                  <a href={CC_BY_URL} target="_blank" rel="noopener noreferrer">CC BY 4.0</a>{" · "}
+                  <a href="https://maps.eox.at/" target="_blank" rel="noopener noreferrer">EOX::Maps</a>
+                </p>
               </section>
               <section aria-labelledby="map-attribution-weather">
                 <h3 id="map-attribution-weather">Open-Meteo</h3>
                 <p>{t.rich("attributionDetails.weather", {
-                  source: (chunks) => <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">{chunks}</a>,
-                  license: (chunks) => <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">{chunks}</a>,
+                  source: (chunks) => <a href={OPEN_METEO_URL} target="_blank" rel="noopener noreferrer">{chunks}</a>,
+                  license: (chunks) => <a href={CC_BY_URL} target="_blank" rel="noopener noreferrer">{chunks}</a>,
+                  service: (chunks) => <a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener noreferrer">{chunks}</a>,
                 })}</p>
               </section>
               <section aria-labelledby="map-attribution-pngtree">
@@ -85,9 +106,14 @@ const Attribution = memo(function Attribution() {
               </section>
             </div>
             <div className="mapView-attributionFooter">
-              <a href="/third-party-notices.txt" target="_blank" rel="noopener noreferrer" className="mr-auto self-center text-xs underline underline-offset-2">
-                {t("attributionDetails.thirdPartyNotices")}
-              </a>
+              <div className="mr-auto flex flex-col items-start gap-1 self-center pr-3 text-xs underline-offset-2">
+                <a href="/third-party-notices.txt" target="_blank" rel="noopener noreferrer" className="underline">
+                  {t("attributionDetails.thirdPartyNotices")}
+                </a>
+                <Link href="/privacy" target="_blank" rel="noopener noreferrer" prefetch={false} className="underline first-letter:uppercase">
+                  {tClientAuth("privacyLink")}
+                </Link>
+              </div>
               <Dialog.Close asChild>
                 <GlassButton type="button" primaryColor="darkBlue">{t("attributionDetails.close")}</GlassButton>
               </Dialog.Close>

@@ -4,6 +4,9 @@ export const SPACE_SOURCE = "eox-earth";
 export const SPACE_LAYER = "eox-earth-surface";
 export const SPACE_FADE_START_ZOOM = 5;
 export const SPACE_FADE_END_ZOOM = 5.5;
+export const EOX_CLOUDLESS_URL = "https://cloudless.eox.at/";
+export const EOX_PROVIDER_URL = "https://eox.at/";
+export const EOX_SENTINEL_YEARS = "2016 & 2017";
 // Projection và kích thước marker cùng hoàn tất theo khoảng fade, tránh lệch khi chỉnh zoom.
 export const GLOBE_ZOOM = SPACE_FADE_START_ZOOM;
 export const FLAT_MAP_ZOOM = SPACE_FADE_END_ZOOM;
@@ -54,7 +57,7 @@ export function withSpaceStyle(style: StyleSpecification): StyleSpecification {
     tiles: ["https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg"],
     tileSize: 256,
     maxzoom: Math.ceil(SPACE_FADE_END_ZOOM),
-    attribution: '<a href="https://cloudless.eox.at">EOxCloudless</a> by <a href="https://maps.eox.at">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016)',
+    attribution: `<a href="${EOX_CLOUDLESS_URL}">EOxCloudless</a> by <a href="${EOX_PROVIDER_URL}">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data ${EOX_SENTINEL_YEARS.replace("&", "&amp;")})`,
   };
   // Phủ ảnh lên basemap và nhãn, nhưng giữ các layer suy nghĩ được thêm sau ở phía trên.
   style.layers.push({
