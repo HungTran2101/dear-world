@@ -14,6 +14,12 @@ Dear World runs as one Next.js App Router application. React and TypeScript impl
 | `store/` | Zustand state for draft pins, map commands, appearance and the CMS session |
 | `prisma/schema/` | Database schema definitions |
 
+## Production database releases
+
+For a release that changes the Prisma schema, check out the code you intend to merge and set `DATABASE_URL` in your local `.env.production` to the direct Neon production URL for a role that can apply DDL. Run `pnpm db:schema:production` before opening the PR. The command displays the target and SQL. Confirm the SQL remains compatible with the app currently serving traffic and preserves unrelated records, then enter `APPLY`. Use separate compatible releases for renames, backfills and removals that would disrupt the running app.
+
+The command checks the diff again before running the reviewed SQL in a transaction and verifies the resulting schema. If the diff changes or the transaction fails, resolve the reported issue before merging. Once the command reports a match, open the PR, merge and verify the affected app flow after deployment. [Neon connections](https://neon.com/docs/guides/prisma) · [Prisma CLI](https://www.prisma.io/docs/orm/v7/reference/prisma-cli-reference#migrate-diff)
+
 ## Map lifecycle
 
 `MapView` owns the MapLibre instance, camera, map layers and writing pin. The map loads on the client. The submission layer requests positions for the visible bounds on initial load and after movement ends. It handles the international date line, skips duplicate bounds and cancels obsolete requests. MapLibre clusters the returned positions. Opening a pin loads its description and weather separately.
