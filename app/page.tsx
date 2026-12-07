@@ -1,4 +1,12 @@
 import HomePageView from "@/components/HomePage";
+import type { Viewport } from "next";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+};
 
 interface HomePageProps {
   searchParams: Promise<{
