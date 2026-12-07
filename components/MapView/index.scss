@@ -128,6 +128,7 @@
     inset-inline: 0.5rem;
     bottom: max(0.5rem, env(safe-area-inset-bottom));
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
     pointer-events: none;
   }
@@ -186,6 +187,7 @@
   &-attributionLinks {
     display: flex;
     flex-wrap: wrap;
+    min-width: 0;
     gap: 0.125rem 0.5rem;
   }
 
