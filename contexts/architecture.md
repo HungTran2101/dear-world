@@ -51,4 +51,4 @@ TanStack Query manages remote reads and mutations. Private history queries inclu
 | GET `/api/submissions/history` | Return the signed-in author’s searchable history, newest first. |
 | POST `/api/locale` | Store the selected language and allow the UI to refresh translated content. |
 
-Personalized map reads use private caching directives and vary on cookie and accepted encoding. The geography layer and thought detail support compressed responses. The public app has no active realtime subscription or future-message endpoint. CMS pages, services and APIs follow the [CMS specification](cms.md).
+Personalized map reads use private caching directives and vary on cookie and accepted encoding. The HTTP serving layer handles compression for map positions and thought details. The public app has no active realtime subscription or future-message endpoint. CMS pages, services and APIs follow the [CMS specification](cms.md).

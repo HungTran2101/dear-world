@@ -12,7 +12,6 @@ import { clientJson, withClientRequest } from "@/app/api/_handlers/clientHttp";
 import { requireClientThoughtEligibility, saveClientThought } from "@/lib/clientAccounts";
 import { constants } from "../constant";
 import type { Prisma } from "@prisma/client";
-import { compressedJson } from "@/lib/compressedJson";
 import { checkThoughtContent } from "@/lib/contentFilter";
 import { INVALID_CONTENT } from "@/services/shared/content-filter";
 
@@ -103,7 +102,8 @@ export async function GET(request: NextRequest) {
         lng: true,
       },
     });
-    return await compressedJson(submissions, request, SUBMISSION_PRIVATE_HEADERS);
+    // Để máy chủ HTTP nén phản hồi, tránh nén hai lần trên Vercel.
+    return NextResponse.json(submissions, { headers: SUBMISSION_PRIVATE_HEADERS });
   } catch {
     return NextResponse.json(
       {

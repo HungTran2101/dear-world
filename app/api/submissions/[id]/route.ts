@@ -9,7 +9,6 @@ import { requireClientSession } from "@/app/api/_handlers/clientAuth";
 import { withClientRequest } from "@/app/api/_handlers/clientHttp";
 import { readClient } from "@/lib/clientAccounts";
 import { ClientHttpError } from "@/lib/clientErrors";
-import { compressedJson } from "@/lib/compressedJson";
 
 // GET /api/submissions/:id
 export async function GET(
@@ -49,7 +48,7 @@ export async function GET(
       },
     );
   }
-  return compressedJson(submission, request, SUBMISSION_PRIVATE_HEADERS);
+  return NextResponse.json(submission, { headers: SUBMISSION_PRIVATE_HEADERS });
 }
 
 // Không có PATCH: nội dung và tọa độ không thay đổi sau khi gửi.
