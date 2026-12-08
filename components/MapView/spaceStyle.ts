@@ -10,8 +10,8 @@ export const EOX_SENTINEL_YEARS = "2016 & 2017";
 // Projection và kích thước marker cùng hoàn tất theo khoảng fade, tránh lệch khi chỉnh zoom.
 export const GLOBE_ZOOM = SPACE_FADE_START_ZOOM;
 export const FLAT_MAP_ZOOM = SPACE_FADE_END_ZOOM;
-export const GLOBE_MARKER_SCALE = 0.45;
-export const GLOBE_MARKER_MIN_OPACITY = 0.08;
+export const GLOBE_MARKER_SCALE = 0.6;
+export const GLOBE_MARKER_MIN_OPACITY = 0.8;
 export const SPACE_DETAIL_MIN_ZOOM = 1.25;
 // Dùng chung hướng sáng cho khí quyển MapLibre và Mặt Trời trên nền không gian.
 export const SPACE_LIGHT_POSITION: [number, number, number] = [1.5, 90, 70];
