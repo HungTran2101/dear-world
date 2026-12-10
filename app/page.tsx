@@ -1,5 +1,6 @@
 import HomePageView from "@/components/HomePage";
-import type { Viewport } from "next";
+import type { Metadata, ResolvingMetadata, Viewport } from "next";
+import { getTranslations } from "next-intl/server";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -12,6 +13,20 @@ interface HomePageProps {
   searchParams: Promise<{
     testError?: string;
   }>;
+}
+
+export async function generateMetadata(
+  _props: HomePageProps,
+  parent: ResolvingMetadata,
+): Promise<Metadata> {
+  const [t, { openGraph }] = await Promise.all([getTranslations("meta"), parent]);
+  const homeUrl = "https://dearworld.space/";
+
+  return {
+    title: t("homeTitle"),
+    alternates: { canonical: homeUrl },
+    openGraph: { ...openGraph, url: homeUrl },
+  };
 }
 
 export default async function HomePage({ searchParams }: HomePageProps) {
