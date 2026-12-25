@@ -18,7 +18,15 @@
     "time": "Map time",
     "auto": "Auto",
     "daytime": "Day time",
-    "nighttime": "Night time"
+    "nighttime": "Night time",
+    "about": {
+      "title": "About Dear World",
+      "description": "Dear World is a public map of anonymous thoughts tied to places. Explore what others have left behind, or sign in and choose a place to leave a memory or thought of your own.",
+      "report": "Found a bug? Click <email>{address}</email> to open a draft in Gmail, then add a short description and the steps that led to it.",
+      "reportSubject": "Dear World bug report",
+      "reportBody": "Hi Dear World,\r\n\r\nI ran into a bug while using the site.\r\n\r\nWhat happened:\r\n\r\nSteps to reproduce:\r\n\r\n--- Technical details ---\r\nTime: {time}\r\nPage: {url}\r\nBrowser: {userAgent}",
+      "close": "Close About Dear World"
+    }
   },
   "map": {
     "submissionsLoadError": "Could not load thoughts on the map.",

@@ -18,7 +18,15 @@
     "time": "Thời gian",
     "auto": "Tự động",
     "daytime": "Ban ngày",
-    "nighttime": "Ban đêm"
+    "nighttime": "Ban đêm",
+    "about": {
+      "title": "Về Dear World",
+      "description": "Dear World là bản đồ công khai ghi lại những lời tâm sự ẩn danh gắn với từng địa điểm. Bạn có thể đọc những lời người khác đã để lại, hoặc đăng nhập và chọn một nơi để gửi gắm kỷ niệm hay tâm tư của mình.",
+      "report": "Nếu gặp lỗi, hãy bấm <email>{address}</email> để mở thư báo lỗi trong Gmail rồi điền mô tả và các bước dẫn đến lỗi.",
+      "reportSubject": "Báo lỗi Dear World",
+      "reportBody": "Chào Dear World,\r\n\r\nMình gặp lỗi khi sử dụng website.\r\n\r\nMô tả lỗi:\r\n\r\nCác bước dẫn đến lỗi:\r\n\r\n--- Thông tin kỹ thuật ---\r\nThời điểm: {time}\r\nTrang: {url}\r\nTrình duyệt: {userAgent}",
+      "close": "Đóng giới thiệu Dear World"
+    }
   },
   "map": {
     "submissionsLoadError": "Không thể tải các suy nghĩ trên bản đồ.",

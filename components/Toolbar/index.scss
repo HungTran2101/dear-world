@@ -51,6 +51,63 @@
     overflow-wrap: anywhere;
   }
 
+  &-aboutOverlay {
+    z-index: 52;
+    background: rgb(68 61 94 / 24%);
+    backdrop-filter: blur(4px);
+  }
+
+  &-aboutContent {
+    z-index: 53;
+    width: min(30rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+    padding: clamp(1.25rem, 4vw, 2rem);
+    overflow-y: auto;
+    border: 1px solid rgb(255 255 255 / 85%);
+    border-radius: 1.5rem;
+    color: var(--color-text);
+    font-size: 0.875rem;
+    line-height: 1.65;
+    overscroll-behavior: contain;
+  }
+
+  &-aboutHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+    color: var(--primary-color-dark);
+
+    h2 {
+      font-size: 1.125rem;
+      font-weight: 500;
+    }
+  }
+
+  &-aboutClose {
+    border-radius: 50%;
+    background: transparent;
+
+    &:hover {
+      background: var(--primary-color-glow);
+    }
+  }
+
+  &-aboutReport {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid color-mix(in srgb, var(--color-text-muted) 25%, transparent);
+
+    a {
+      color: var(--primary-color-dark);
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      overflow-wrap: anywhere;
+    }
+  }
+
   // Không giữ ảnh menu đang đóng trong snapshot của lần đổi thời gian.
   &-menu#time-menu-content[data-state='closed'] {
     visibility: hidden;
