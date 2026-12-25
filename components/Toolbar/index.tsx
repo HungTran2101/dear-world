@@ -4,14 +4,17 @@ import { Locale, locales } from "@/i18n/config";
 import { useMutation } from "@tanstack/react-query";
 import { useClientSession } from "@/components/ClientSession";
 import { useError } from "@/components/shared/ErrorProvider";
+import { EMAIL_CONFIG } from "@/emails/config";
 import { setLocale } from "@/services/locale";
 import { useSystemStore } from "@/store/systemStore";
-import { Clock3, History, Languages, LogOut, Moon, Sun } from "lucide-react";
-import { useCallback, useEffect, useRef, type RefObject } from "react";
+import { Clock3, History, Info, Languages, LogOut, Moon, Sun, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Toolbar as ToolbarPrimitive } from "radix-ui";
 import HistoryPanel from "../HistoryPanel";
+import { Button } from "../ui/button";
+import { Dialog } from "../ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,6 +33,63 @@ const TIME_ACTIONS = [
 ] as const;
 
 const NARROW_PUBLIC_PANELS_QUERY = "(max-width: 760px)";
+
+function AboutButton() {
+  const t = useTranslations("toolbar.about");
+  const [reportContext, setReportContext] = useState<{ time: string; url: string; userAgent: string } | null>(null);
+  const reportParams = new URLSearchParams({
+    tf: "cm",
+    to: EMAIL_CONFIG.support,
+    su: t("reportSubject"),
+    body: reportContext ? t("reportBody", reportContext) : "",
+  });
+  const reportUrl = `https://mail.google.com/mail/u/0/?${reportParams}`;
+
+  return (
+    <Dialog.Root onOpenChange={(open) => {
+      if (!open) return;
+      setReportContext({
+        time: new Date().toISOString(),
+        // Bỏ query và hash để bản nháp không đính kèm tham số trong URL.
+        url: `${window.location.origin}${window.location.pathname}`,
+        userAgent: navigator.userAgent,
+      });
+    }}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Dialog.Trigger asChild aria-controls="about-dear-world-dialog">
+            <ToolbarPrimitive.Button className="toolbar-action" aria-label={t("title")}>
+              <Info aria-hidden="true" />
+            </ToolbarPrimitive.Button>
+          </Dialog.Trigger>
+        </TooltipTrigger>
+        <TooltipContent side="left" sideOffset={10}>{t("title")}</TooltipContent>
+      </Tooltip>
+      <Dialog.Portal>
+        <Dialog.Overlay className="toolbar-aboutOverlay" />
+        <RefractiveGlass brightness={1.1}>
+          <Dialog.Content id="about-dear-world-dialog" className="toolbar-aboutContent">
+            <div className="toolbar-aboutHeader">
+              <Dialog.Title>{t("title")}</Dialog.Title>
+              <Dialog.Close asChild>
+                <Button type="button" variant="default" size="icon" className="toolbar-aboutClose" aria-label={t("close")}>
+                  <X aria-hidden="true" />
+                </Button>
+              </Dialog.Close>
+            </div>
+            <Dialog.Description>{t("description")}</Dialog.Description>
+            <p className="toolbar-aboutReport">
+              {t.rich("report", {
+                address: EMAIL_CONFIG.support,
+                email: (chunks) => <a href={reportUrl} target="_blank" rel="noopener noreferrer">{chunks}</a>,
+              })}
+            </p>
+          </Dialog.Content>
+        </RefractiveGlass>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
 
 function HistoryButton({ open, triggerRef }: { open: boolean; triggerRef: RefObject<HTMLButtonElement | null> }) {
   const label = useTranslations("nav")("myHistory");
@@ -213,6 +273,7 @@ export default function Toolbar() {
               </TooltipContent>
             </Tooltip>
           )}
+          <AboutButton />
         </ToolbarPrimitive.Root>
       </RefractiveGlass>
       <HistoryPanel
