@@ -14,7 +14,6 @@
   inset: 0 auto 0 0;
   padding: 0 var(--map-controls-inset);
   width: 100%;
-  pointer-events: auto;
 
   .sidebar-content {
     padding: 14px;
@@ -23,32 +22,26 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
+    pointer-events: auto;
 
-    // clip-path và opacity tạo backdrop root, khiến ::after không lấy được nền bản đồ.
-    // Lọc ngay trên panel để giữ khúc xạ trong suốt chuyển động mở/đóng hình tròn.
-    @media (prefers-reduced-motion: no-preference) {
-      &[data-refractive-glass='active'] {
-        backdrop-filter: var(--refraction-filter) saturate(1.08);
+    // Khi vòng tròn đang chạy, dùng nền kính tĩnh để Chromium không phải cắt và lọc nền bản đồ cùng lúc.
+    &[data-revealed='false'] {
+      background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+      backdrop-filter: none;
 
-        &::after {
-          backdrop-filter: none;
-        }
+      &::after {
+        backdrop-filter: none;
       }
     }
 
-    // transition-property: clip-path, opacity;
-    // transition-duration: 0.5s;
-    // transition-timing-function: ease-in-out;
+    // clip-path tạo backdrop root nên phải lọc trên chính panel để lấy được nền bản đồ.
+    &[data-revealed='true'][data-refractive-glass='active'] {
+      backdrop-filter: var(--refraction-filter) saturate(1.08);
 
-    // &.open {
-    //   clip-path: circle(150% at 50% 50%);
-    //   opacity: 1;
-    // }
-
-    // &.close {
-    //   clip-path: circle(0px at 0 100%);
-    //   opacity: 0.5;
-    // }
+      &::after {
+        backdrop-filter: none;
+      }
+    }
   }
 
   .sidebar-scroll {
@@ -63,6 +56,7 @@
     top: 50%;
     left: var(--map-controls-inset);
     cursor: pointer;
+    pointer-events: auto;
     will-change: offset-distance;
 
     &:hover {
