@@ -10,6 +10,11 @@ import { useTranslations } from "next-intl";
 import { ClientSidebarContent } from "@/components/ClientSidebarContent";
 import { RefractiveGlass } from "../ui/refractive-glass";
 
+const panelVariants = {
+  closed: { clipPath: "circle(0% at calc(100% - 20px) calc(100% - 20px))" },
+  open: { clipPath: "circle(150% at calc(100% - 20px) calc(100% - 20px))" },
+};
+
 const SubmissionSidebar = () => {
   const authText = useTranslations("clientAuth");
   const hasPlacedPinRef = useRef(false);
@@ -19,9 +24,12 @@ const SubmissionSidebar = () => {
   const isToggleAnimatingRef = useRef(false);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
-  const [closing, setClosing] = useState(sidebarOpen);
+  const [revealed, setRevealed] = useState(false);
   const [path, setPath] = useState<string>();
+  const panelOpen = mapReady && sidebarOpen;
+  const panelReady = panelOpen && revealed;
 
   useEffect(
     () =>
@@ -33,7 +41,9 @@ const SubmissionSidebar = () => {
           if (firstPlacement) setSidebarOpen(true);
           return;
         }
-        const input = descriptionRef.current ?? document.getElementById("client-email");
+        const panel = panelRef.current;
+        if (!panel || panel.inert || !window.matchMedia("(pointer: fine)").matches) return;
+        const input = descriptionRef.current ?? panel.querySelector<HTMLInputElement>("#client-email");
         input?.focus({ preventScroll: true });
       }),
     [setSidebarOpen],
@@ -57,18 +67,6 @@ const SubmissionSidebar = () => {
     return () => observer.disconnect();
   }, []);
 
-  const asideAnim = sidebarOpen ? { width: "100%" } : { width: "0px" };
-
-  const panelAnim = sidebarOpen
-    ? {
-        clipPath: "circle(150% at calc(100% - 20px) calc(100% - 20px))",
-        opacity: 1,
-      }
-    : {
-        clipPath: "circle(1px at calc(100% - 20px) calc(100% - 20px))",
-        opacity: 0.5,
-      };
-
   const buttonAnim = sidebarOpen
     ? { rotate: 85, offsetDistance: "100%" }
     : { rotate: 67, offsetDistance: "0%" };
@@ -78,64 +76,46 @@ const SubmissionSidebar = () => {
 
     isToggleAnimatingRef.current = true;
     setSidebarOpen(!sidebarOpen);
-    setClosing(false);
   };
 
-  const handleAsideAnimationComplete = () => {
-    if (isToggleAnimatingRef.current) isToggleAnimatingRef.current = false;
-    if (!sidebarOpen) setClosing(true);
-  };
+  useEffect(() => {
+    if (!panelReady || useSubmissionMapStore.getState().isSubmitting) return;
 
-  const handlePanelAnimationComplete = () => {
-    if (!sidebarOpen || !mapReady || useSubmissionMapStore.getState().isSubmitting) return;
-
-    // Chỉ focus khi panel đã mở hết để không đưa bàn phím vào ô nhập còn bị che.
-    const input = descriptionRef.current ?? document.getElementById("client-email");
-    input?.focus({ preventScroll: true });
-  };
+    // Chờ panel mở hết và để người dùng cảm ứng tự bật bàn phím bằng cách chạm ô nhập.
+    if (window.matchMedia("(pointer: fine)").matches) {
+      panelRef.current?.querySelector<HTMLInputElement>("#client-email")?.focus({ preventScroll: true });
+    }
+  }, [panelReady]);
 
   return (
     <div ref={frameRef} className="sidebar-frame">
-      <motion.aside
-        className="sidebar"
-        style={{
-          padding: closing && !sidebarOpen ? "0" : undefined,
-        }}
-        initial={{ width: "0px", opacity: 0 }}
-        animate={
-          mapReady
-            ? { ...asideAnim, opacity: 1 }
-            : {
-                width: "0px",
-                opacity: 0,
-              }
-        }
-        transition={{
-          duration: 0,
-          delay: sidebarOpen ? 0 : 0.6,
-        }}
-      >
+      <aside className="sidebar" style={{ visibility: mapReady ? undefined : "hidden" }}>
         <RefractiveGlass
           blur={3}
           bezelWidth={50}
         >
           <motion.div
+            ref={panelRef}
             id="submission-sidebar-content"
             className="sidebar-content"
-            inert={!sidebarOpen}
-            initial={{
-              clipPath: "circle(1px at calc(100% - 20px) calc(100% - 20px))",
-              opacity: 0.5,
-            }}
-            animate={panelAnim}
+            data-revealed={panelReady}
+            inert={!panelReady}
+            initial="closed"
+            animate={panelOpen ? "open" : "closed"}
+            variants={panelVariants}
             transition={{
               duration: 0.6,
-              delay: sidebarOpen ? 0.7 : 0,
+              delay: panelOpen ? 0.7 : 0,
             }}
-            onAnimationComplete={handlePanelAnimationComplete}
+            onAnimationStart={(phase) => {
+              if (phase === "closed") setRevealed(false);
+            }}
+            onAnimationComplete={(phase) => {
+              if (phase === "open") setRevealed(true);
+            }}
           >
             <div className="sidebar-scroll">
-              <ClientSidebarContent inputRef={descriptionRef} />
+              <ClientSidebarContent inputRef={descriptionRef} panelReady={panelReady} />
             </div>
           </motion.div>
         </RefractiveGlass>
@@ -155,7 +135,9 @@ const SubmissionSidebar = () => {
             ease: sidebarOpen ? [0.1, 0.27, 1, -0.14] : [0.14, 0.95, 1, 0.84],
           }}
           style={{ offsetPath: path }}
-          onAnimationComplete={handleAsideAnimationComplete}
+          onAnimationComplete={() => {
+            isToggleAnimatingRef.current = false;
+          }}
         >
           <RefractiveGlass
             bezelWidth={20}
@@ -175,7 +157,7 @@ const SubmissionSidebar = () => {
             style={{ transition: "stroke 1.5s ease" }}
           />
         </motion.button>
-      </motion.aside>
+      </aside>
     </div>
   );
 };

@@ -544,8 +544,10 @@ function DraftStorageWarning({ draft }: { draft: SubmissionDraftControls }) {
 
 export function ClientSidebarContent({
   inputRef,
+  panelReady,
 }: {
   inputRef: RefObject<HTMLTextAreaElement | null>;
+  panelReady: boolean;
 }) {
   const t = useTranslations("clientAuth");
   const guidance = useTranslations("guidance");
@@ -565,13 +567,14 @@ export function ClientSidebarContent({
 
   useEffect(() => {
     if (
-      sidebarOpen &&
+      panelReady &&
       user?.status === "verified" &&
-      user.availability === "ready"
+      user.availability === "ready" &&
+      window.matchMedia("(pointer: fine)").matches
     ) {
       inputRef.current?.focus({ preventScroll: true });
     }
-  }, [sidebarOpen, user?.status, user?.availability, inputRef]);
+  }, [panelReady, user?.status, user?.availability, inputRef]);
 
   const [registrationNotice, setRegistrationNotice] = useState<string | null>(null);
 
@@ -635,7 +638,8 @@ export function ClientSidebarContent({
           }}
           transition={{ duration: animateView ? AUTH_SLIDE_DURATION_SECONDS : 0 }}
           onAnimationComplete={(phase) => {
-            if (phase !== "visible" || !sidebarOpen || showFocusRefresh) return;
+            if (phase !== "visible" || !panelReady || showFocusRefresh) return;
+            if (state === "ready" && !window.matchMedia("(pointer: fine)").matches) return;
             const target = state === "ready" ? inputRef.current : viewRef.current?.querySelector("h1");
             target?.focus({ preventScroll: true });
           }}
